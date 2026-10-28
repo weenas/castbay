@@ -25,6 +25,7 @@ import java.util.ArrayDeque
  * RPiPlay delivers SPS/PPS as a separate buffer only once per session, so that codec config is
  * cached and replayed whenever the decoder is (re)created, e.g. when the Surface appears late.
  */
+
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 class VideoRenderer(
     context: Context,
@@ -356,6 +357,7 @@ class VideoRenderer(
                 awaitingKeyFrame = true
             }
         }
+        }
     }
 
     /**
@@ -379,7 +381,8 @@ class VideoRenderer(
                     .isFeatureSupported(MediaCodecInfo.CodecCapabilities.FEATURE_LowLatency)
             }.getOrDefault(false)
             Log.i(TAG, "${decoder.name} low-latency mode ${if (supported) "supported" else "not advertised"}")
-            format.setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
+            // Some decoders reject the key when low latency is not advertised.
+            if (supported) format.setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
         }
         return format
     }

@@ -25,10 +25,6 @@ import java.util.ArrayDeque
  * RPiPlay delivers SPS/PPS as a separate buffer only once per session, so that codec config is
  * cached and replayed whenever the decoder is (re)created, e.g. when the Surface appears late.
  */
-private fun panasonicCropQuirk() = MirroringDeviceQuirks.needsTextureView(
-    android.os.Build.MANUFACTURER, android.os.Build.MODEL, android.os.Build.VERSION.SDK_INT
-)
-
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 class VideoRenderer(
     context: Context,
@@ -36,6 +32,9 @@ class VideoRenderer(
     private val onFrameSizeChanged: (width: Int, height: Int) -> Unit = { _, _ -> }
 ) {
     private val appContext = context.applicationContext
+    private val usesPanasonicRotationWorkaround = MirroringDeviceQuirks.needsPanasonicRotationTextureView(
+        Build.MANUFACTURER, Build.MODEL, Build.VERSION.SDK_INT
+    )
     /**
      * Decodes into nothing while the app is in the background (its Surface is gone), so the
      * decoder keeps its state and the picture is back at once on return: mirroring senders
@@ -89,7 +88,7 @@ class VideoRenderer(
                 // Swap outputs without tearing down the decoder, so no new IDR frame is needed.
                 try {
                     decoder.setOutputSurface(output)
-                    if (panasonicCropQuirk()) decoder.setVideoScalingMode(MediaCodec.VIDEO_SCALING_MODE_SCALE_TO_FIT)
+                    applyPanasonicScalingMode(decoder, "surface_changed")
                     if (output === value) releasePlaceholderLocked()
                     return
                 } catch (error: Exception) {
@@ -325,7 +324,6 @@ class VideoRenderer(
                 awaitingKeyFrame = true
             }
         }
-        }
     }
 
     /**
@@ -344,10 +342,15 @@ class VideoRenderer(
                     .isFeatureSupported(MediaCodecInfo.CodecCapabilities.FEATURE_LowLatency)
             }.getOrDefault(false)
             Log.i(TAG, "${decoder.name} low-latency mode ${if (supported) "supported" else "not advertised"}")
-            // Some decoders reject the key when low latency is not advertised.
-            if (supported) format.setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
+            format.setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
         }
         return format
+    }
+
+    private fun applyPanasonicScalingMode(decoder: MediaCodec, reason: String) {
+        if (!usesPanasonicRotationWorkaround) return
+        runCatching { decoder.setVideoScalingMode(MediaCodec.VIDEO_SCALING_MODE_SCALE_TO_FIT) }
+            .onFailure { Log.w(TAG, "Could not reapply Panasonic scaling mode after $reason", it) }
     }
 
     private fun placeholderLocked(): Surface? = placeholder ?: runCatching {
@@ -407,10 +410,9 @@ class VideoRenderer(
         }
 
         override fun onOutputFormatChanged(mc: MediaCodec, format: MediaFormat) {
-            if (panasonicCropQuirk()) synchronized(lock) {
+            if (usesPanasonicRotationWorkaround) synchronized(lock) {
                 if (codec !== owner) return
-                // Rotation changes decoder output format; reapply the tested scaling mode.
-                mc.setVideoScalingMode(MediaCodec.VIDEO_SCALING_MODE_SCALE_TO_FIT)
+                applyPanasonicScalingMode(mc, "output_format_changed")
             }
             Log.i(TAG, "Decoder output format: $format")
             // The buffer is padded (e.g. 1920x1088 for a 448x972 portrait stream); the crop

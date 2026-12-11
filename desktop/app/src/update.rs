@@ -304,7 +304,7 @@ mod tests {
     #[test]
     fn files_come_from_the_website_then_github() {
         let [site, github] = file_urls("0.1.3", "a.deb");
-        assert_eq!(site, "https://castbay.weenas.com/desktop/0.1.3/a.deb");
+        assert_eq!(site, "https://cast.weenas.com/desktop/0.1.3/a.deb");
         assert_eq!(github, "https://github.com/weenas/castbay/releases/download/desktop-v0.1.3/a.deb");
     }
 

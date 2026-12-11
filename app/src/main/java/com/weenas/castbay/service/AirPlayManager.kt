@@ -921,6 +921,7 @@ class AirPlayManager private constructor(private val context: Context) {
         audioStartupFormatSeen = false
         audioStartupMusicFormatSeen = false
         audioStartupPcmReceived = false
+        nowPlaying = NowPlaying()
         lastAudioAtMs = 0L
         lastHeartbeatAtMs = 0L
         cancelAudioStartupTasks()

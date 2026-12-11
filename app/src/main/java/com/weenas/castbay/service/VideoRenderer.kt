@@ -32,6 +32,9 @@ class VideoRenderer(
     private val onFrameSizeChanged: (width: Int, height: Int) -> Unit = { _, _ -> }
 ) {
     private val appContext = context.applicationContext
+    private val usesPanasonicRotationWorkaround = MirroringDeviceQuirks.needsPanasonicRotationTextureView(
+        Build.MANUFACTURER, Build.MODEL, Build.VERSION.SDK_INT
+    )
     /**
      * Decodes into nothing while the app is in the background (its Surface is gone), so the
      * decoder keeps its state and the picture is back at once on return: mirroring senders
@@ -85,6 +88,7 @@ class VideoRenderer(
                 // Swap outputs without tearing down the decoder, so no new IDR frame is needed.
                 try {
                     decoder.setOutputSurface(output)
+                    applyPanasonicScalingMode(decoder, "surface_changed")
                     if (output === value) releasePlaceholderLocked()
                     return
                 } catch (error: Exception) {
@@ -301,6 +305,7 @@ class VideoRenderer(
                 codec = decoder
                 renderedFrames = 0
                 decoder.start()
+                applyPanasonicScalingMode(decoder, "decoder_start")
                 codecConfig?.let { pendingFrames.addFirst(Frame(it, 0, MediaCodec.BUFFER_FLAG_CODEC_CONFIG)) }
                 decoderName = decoder.name
                 return
@@ -340,6 +345,12 @@ class VideoRenderer(
             format.setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
         }
         return format
+    }
+
+    private fun applyPanasonicScalingMode(decoder: MediaCodec, reason: String) {
+        if (!usesPanasonicRotationWorkaround) return
+        runCatching { decoder.setVideoScalingMode(MediaCodec.VIDEO_SCALING_MODE_SCALE_TO_FIT) }
+            .onFailure { Log.w(TAG, "Could not reapply Panasonic scaling mode after $reason", it) }
     }
 
     private fun placeholderLocked(): Surface? = placeholder ?: runCatching {
@@ -399,6 +410,10 @@ class VideoRenderer(
         }
 
         override fun onOutputFormatChanged(mc: MediaCodec, format: MediaFormat) {
+            if (usesPanasonicRotationWorkaround) synchronized(lock) {
+                if (codec !== owner) return
+                applyPanasonicScalingMode(mc, "output_format_changed")
+            }
             Log.i(TAG, "Decoder output format: $format")
             // The buffer is padded (e.g. 1920x1088 for a 448x972 portrait stream); the crop
             // rect is the part the sender actually drew.

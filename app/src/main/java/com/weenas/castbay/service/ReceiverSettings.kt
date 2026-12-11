@@ -1,6 +1,7 @@
 package com.weenas.castbay.service
 
 import android.content.Context
+import com.weenas.castbay.BuildConfig
 
 data class ReceiverSettings(
     /** The name the user chose; senders see [advertisedName]. */
@@ -212,7 +213,7 @@ class ReceiverSettingsStore(context: Context) {
                     freshInstall = DeviceName.isFreshInstall(appContext)
                 )
             ) {
-                val initialName = DeviceName.initialName(DeviceName.systemLocale())
+                val initialName = DeviceName.initialName(DeviceName.systemLocale(), BuildConfig.DEBUG)
                 // Persist before any receiver starts so the UI and all discovery protocols read the
                 // same value from their first run. Existing installs are deliberately left untouched.
                 preferences.edit().putString("device_name", initialName).commit()

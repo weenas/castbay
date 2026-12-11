@@ -49,13 +49,20 @@ class DeviceNameTest {
 
     @Test
     fun initialNameUsesChineseScriptAndRegionRatherThanLanguageAlone() {
-        assertEquals("映湾投屏", DeviceName.initialName(Locale.forLanguageTag("zh-CN")))
-        assertEquals("映灣投屏", DeviceName.initialName(Locale.forLanguageTag("zh-TW")))
-        assertEquals("映灣投屏", DeviceName.initialName(Locale.forLanguageTag("zh-HK")))
-        assertEquals("映灣投屏", DeviceName.initialName(Locale.forLanguageTag("zh-MO")))
-        assertEquals("映灣投屏", DeviceName.initialName(Locale.forLanguageTag("zh-Hant")))
-        assertEquals("映湾投屏", DeviceName.initialName(Locale.forLanguageTag("zh-Hans")))
-        assertEquals("CastBay", DeviceName.initialName(Locale.forLanguageTag("en-US")))
+        assertEquals("映湾投屏", DeviceName.initialName(Locale.forLanguageTag("zh-CN"), debugBuild = false))
+        assertEquals("映灣投屏", DeviceName.initialName(Locale.forLanguageTag("zh-TW"), debugBuild = false))
+        assertEquals("映灣投屏", DeviceName.initialName(Locale.forLanguageTag("zh-HK"), debugBuild = false))
+        assertEquals("映灣投屏", DeviceName.initialName(Locale.forLanguageTag("zh-MO"), debugBuild = false))
+        assertEquals("映灣投屏", DeviceName.initialName(Locale.forLanguageTag("zh-Hant"), debugBuild = false))
+        assertEquals("映湾投屏", DeviceName.initialName(Locale.forLanguageTag("zh-Hans"), debugBuild = false))
+        assertEquals("CastBay", DeviceName.initialName(Locale.forLanguageTag("en-US"), debugBuild = false))
+    }
+
+    @Test
+    fun debugBuildsKeepTheDevSuffixForEveryLocale() {
+        assertEquals("映湾投屏 Dev", DeviceName.initialName(Locale.forLanguageTag("zh-CN"), debugBuild = true))
+        assertEquals("映灣投屏 Dev", DeviceName.initialName(Locale.forLanguageTag("zh-TW"), debugBuild = true))
+        assertEquals("CastBay Dev", DeviceName.initialName(Locale.forLanguageTag("en-US"), debugBuild = true))
     }
 
     @Test

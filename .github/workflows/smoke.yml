@@ -4,8 +4,8 @@ name: Smoke test
 # comes up on every start (the failures of #214 and #239 were here). Run by hand (Actions > Smoke
 # test > Run workflow); a pull request that changes this file or the script runs it too. Not part of
 # every pull request: it takes a while. The app has only ARM native libraries, so the emulators are
-# Android TV x86 images, which translate ARM; Android 6 to 10 are checked on a local emulator and
-# real TVs.
+# the Android 11+ x86_64 images, which translate ARM; Android 6 to 10 are checked on a local
+# emulator and real TVs.
 on:
   workflow_dispatch:
   pull_request:
@@ -45,11 +45,11 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
             "ndk;27.0.12077973" "cmake;3.22.1" > /dev/null
       - name: Build the debug APK
-        run: ./gradlew assembleStandardDebug --stacktrace
+        run: ./gradlew assembleDebug --stacktrace
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: smoke-apk
-          path: app/build/outputs/apk/standard/debug/app-standard-debug.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 3
 
@@ -79,8 +79,8 @@ jobs:
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ matrix.api-level }}
-          arch: x86
-          target: android-tv
+          arch: x86_64
+          target: google_apis
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: sh tools/ci/smoke.sh apk/app-standard-debug.apk
+          script: sh tools/ci/smoke.sh apk/app-debug.apk

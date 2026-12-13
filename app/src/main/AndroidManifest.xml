@@ -77,6 +77,18 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback|connectedDevice" />
 
+        <!-- Android TV vendors can stop the receiver process during standby. The user may grant
+             this special access to let Android rebind us afterward; the service never reads posts. -->
+        <service
+            android:name=".receiver.NotificationRevivalListener"
+            android:label="@string/notification_revival_access_label"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <receiver
             android:name=".receiver.BootReceiver"
             android:exported="true">

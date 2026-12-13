@@ -373,4 +373,11 @@
     <string name="setting_confirm_note">The first time a device casts, it must be allowed on the TV, then cast again.</string>
     <string name="help_access_title">Who can cast</string>
     <string name="help_access">Choose in Settings → Connection → Casting verification:\n• Confirm: the first time a device casts, the TV asks whether to allow it; once allowed, cast again from the device.\n• PIN: the first time a device casts, enter the 4-digit PIN the TV shows.\n• Password: every device enters the password set in Settings.\nApps’ cast button (DLNA) can’t enter a PIN or password: with any of these, the TV asks the first time a phone casts from an app.\nUnder “Devices that have cast”, you can block a device, or remove them all.</string>
+
+    <!-- Optional permission used only to recover the receiver after standby; notification content is never read. -->
+    <string name="notification_revival_access_label">CastBay standby recovery</string>
+    <string name="setting_notification_revival">Standby recovery</string>
+    <string name="setting_notification_revival_note">Lets Android restart the receiver if the TV stops it during standby. Used only for recovery; CastBay never reads notification content. Does not affect casting when access is off.</string>
+    <string name="setting_notification_revival_open">Notification access settings</string>
+    <string name="setting_notification_revival_unavailable">Notification access settings are unavailable on this TV.</string>
 </resources>

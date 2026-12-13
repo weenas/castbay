@@ -336,6 +336,22 @@ private fun ColumnScope.GeneralPage(
         viewModel.updateSettings { it.copy(startOnBoot = enabled) }
     }
     Text(stringResource(R.string.setting_start_on_boot_note), color = Color.Gray, fontSize = 14.sp)
+    CardDivider()
+    val context = LocalContext.current
+    SettingLine(stringResource(R.string.setting_notification_revival)) {
+        HomeButton(stringResource(R.string.setting_notification_revival_open), muted = true) {
+            runCatching {
+                context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            }.onFailure {
+                android.widget.Toast.makeText(
+                    context,
+                    R.string.setting_notification_revival_unavailable,
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+    Text(stringResource(R.string.setting_notification_revival_note), color = Color.Gray, fontSize = 14.sp)
     // Store builds (F-Droid) are updated by the store, so they don't look for updates themselves.
     if (BuildConfig.SELF_UPDATE) {
         CardDivider()

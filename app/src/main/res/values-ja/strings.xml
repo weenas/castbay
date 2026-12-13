@@ -353,4 +353,11 @@
     <string name="pairing_failed">ペアリングコードを更新できませんでした。</string>
     <string name="pairing_refresh">コードを更新</string>
     <string name="network_settings_unavailable">このテレビではネットワーク設定を利用できません。</string>
+
+    <!-- Optional permission used only to recover the receiver after standby; notification content is never read. -->
+    <string name="notification_revival_access_label">CastBay スタンバイ復旧</string>
+    <string name="setting_notification_revival">スタンバイ後の受信復旧</string>
+    <string name="setting_notification_revival_note">一部のテレビはスタンバイ中に CastBay を停止します。このアクセスを許可すると、Android が再バインドした際に受信を再開します。復旧だけに使用し、通知内容は読み取りません。許可しなくても通常のキャスト機能に影響しません。</string>
+    <string name="setting_notification_revival_open">通知へのアクセス設定</string>
+    <string name="setting_notification_revival_unavailable">このテレビでは通知へのアクセス設定を開けません。</string>
 </resources>

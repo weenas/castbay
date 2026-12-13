@@ -125,6 +125,7 @@ CastBay also keeps its recent log in its own storage on the device, the current 
 - Network: to receive casts and play what apps cast.
 - Location, requested only when you choose "Show Wi-Fi name": Android only lets apps with this permission read the Wi-Fi name. CastBay uses it to show the network's name on the home screen and never reads or uses your location.
 - Start at boot and foreground service: so CastBay is ready when the TV turns on and keeps playing in the background.
+- Notification listener access (optional): on some TVs, Android rebinds CastBay after stopping it during standby. CastBay uses that rebind only to restore the receiver and never reads notification content.
 
 ## Children's privacy
 

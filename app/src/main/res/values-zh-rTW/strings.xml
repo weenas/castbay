@@ -365,4 +365,11 @@
     <string name="setting_open_on_cast_note">電視亮屏時，鏡像或影片投放會自動開啟映灣投屏；電視待機時，任何投放都會喚醒電視。亮屏時投放音樂會保留目前畫面（包括螢幕保護程式），不會切換到映灣投屏。需要允許映灣投屏「顯示在其他應用程式上層」（開啟開關會跳至對應設定頁）。電視沒有此設定頁時，可用電腦授權：adb shell appops set com.weenas.castbay SYSTEM_ALERT_WINDOW allow</string>
     <string name="open_on_cast_toast">請在電視上開啟映灣投屏查看投放內容</string>
     <string name="open_on_cast_off_toast">有裝置正在投放，但映灣投屏不在畫面上。可在 設定 → 播放 → 投放時自動開啟 中開啟自動開啟</string>
+
+    <!-- Optional permission used only to recover the receiver after standby; notification content is never read. -->
+    <string name="notification_revival_access_label">映灣投屏待機恢復</string>
+    <string name="setting_notification_revival">待機後恢復投屏</string>
+    <string name="setting_notification_revival_note">部分電視待機時會停止映灣投屏。開啟此授權後，Android 可在待機後重新繫結服務以恢復接收；僅用於恢復，不讀取通知內容。未授權不影響現有投屏功能。</string>
+    <string name="setting_notification_revival_open">通知存取權設定</string>
+    <string name="setting_notification_revival_unavailable">此電視無法開啟通知存取權設定。</string>
 </resources>

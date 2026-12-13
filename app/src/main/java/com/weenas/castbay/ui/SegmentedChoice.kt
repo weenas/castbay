@@ -10,13 +10,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
@@ -40,20 +36,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.Role
+import com.weenas.castbay.ui.theme.LocalReducedMotion
 
 private const val HIGHLIGHT_DURATION_MS = 120
 private val SEGMENT_HEIGHT = 44.dp
@@ -72,12 +65,11 @@ fun <T> SegmentedChoice(
     modifier: Modifier = Modifier,
     onSelected: (T) -> Unit
 ) {
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
     val density = LocalDensity.current
     val context = LocalContext.current
-    val animateHighlight = remember(context) {
-        context.getSystemService(ActivityManager::class.java)?.isLowRamDevice != true
+    val reducedMotion = LocalReducedMotion.current
+    val animateHighlight = remember(context, reducedMotion) {
+        !reducedMotion && context.getSystemService(ActivityManager::class.java)?.isLowRamDevice != true
     }
     // Each segment's x and width, measured, for the sliding highlight.
     val bounds = remember(choices) { mutableStateMapOf<Int, Pair<Dp, Dp>>() }
@@ -109,28 +101,35 @@ fun <T> SegmentedChoice(
     val thumbX by animateDpAsState(bounds[selected]?.first ?: 0.dp, motion, label = "thumbX")
     val thumbWidth by animateDpAsState(bounds[selected]?.second ?: 0.dp, motion, label = "thumbWidth")
     // Unfocused, the choice stays visible but quieter, so the focused row stands out.
-    val thumbColor by animateColorAsState(
-        if (focused) MaterialTheme.colorScheme.primary else Color(0xFF5A5470),
-        animationSpec = if (animateHighlight) tween(HIGHLIGHT_DURATION_MS) else snap(),
-        label = "thumbColor"
-    )
-
-    Box(
-        modifier = modifier
-            .onKeyEvent { event ->
-                if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
-                when (event.key) {
-                    Key.DirectionLeft -> { pick(selected - 1); true }
-                    Key.DirectionRight, Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> { pick(selected + 1); true }
-                    else -> false
-                }
+    Pressable(
+        onClick = { pick(selected + 1) },
+        modifier = modifier,
+        label = display(value),
+        role = Role.RadioButton,
+        selected = true,
+        focusedScale = 1f,
+        focusShape = PILL,
+        pointerEnabled = false,
+        onKey = { event ->
+            if (event.type != KeyEventType.KeyDown) false
+            else when (event.key) {
+                Key.DirectionLeft -> { pick(selected - 1); true }
+                Key.DirectionRight -> { pick(selected + 1); true }
+                else -> false
             }
-            .focusable(interactionSource = interaction)
-            .clip(PILL)
-            .background(Color(0x26FFFFFF))
-            .border(3.dp, if (focused) Color.White else Color.Transparent, PILL)
-            .padding(4.dp)
-            .drawWithContent {
+        }
+    ) { pressState ->
+        val thumbColor by animateColorAsState(
+            if (pressState.focused) MaterialTheme.colorScheme.primary else Color(0xFF5A5470),
+            animationSpec = if (animateHighlight) tween(HIGHLIGHT_DURATION_MS) else snap(),
+            label = "thumbColor"
+        )
+        Box(
+            modifier = Modifier
+                .clip(PILL)
+                .background(Color(0x26FFFFFF))
+                .padding(4.dp)
+                .drawWithContent {
                 // Read animated values during drawing so each frame only redraws the highlight.
                 val width = thumbWidth.toPx()
                 val height = SEGMENT_HEIGHT.toPx()
@@ -142,35 +141,32 @@ fun <T> SegmentedChoice(
                         cornerRadius = CornerRadius(minOf(width, height) / 2)
                     )
                 }
-                drawContent()
-            }
-    ) {
-        Row {
-            choices.forEachIndexed { index, choice ->
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .height(SEGMENT_HEIGHT)
-                        .widthIn(min = 88.dp)
-                        .bringIntoViewRequester(requesters[index])
-                        .onPlaced { placed ->
-                            bounds[index] = with(density) {
-                                placed.positionInParent().x.toDp() to placed.size.width.toDp()
+                    drawContent()
+                }
+        ) {
+            Row {
+                choices.forEachIndexed { index, choice ->
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .height(SEGMENT_HEIGHT)
+                            .widthIn(min = 88.dp)
+                            .bringIntoViewRequester(requesters[index])
+                            .onPlaced { placed ->
+                                bounds[index] = with(density) {
+                                    placed.positionInParent().x.toDp() to placed.size.width.toDp()
+                                }
                             }
-                        }
-                        // Taps for touch screens; not focusable, so the remote treats the row as one.
-                        .pointerInput(choice) { detectTapGestures { onSelected(choice) } }
-                        .semantics {
-                            role = Role.RadioButton
-                            this.selected = index == selected
-                        }
-                        .padding(horizontal = 22.dp)
-                ) {
-                    Text(
-                        display(choice),
-                        fontSize = 18.sp,
-                        color = if (index == selected) Color.White else Color.White.copy(alpha = 0.6f)
-                    )
+                            // Taps for touch screens; not focusable, so the remote treats the row as one.
+                            .pointerInput(choice) { detectTapGestures { onSelected(choice) } }
+                            .padding(horizontal = 22.dp)
+                    ) {
+                        Text(
+                            display(choice),
+                            fontSize = 18.sp,
+                            color = if (index == selected) Color.White else Color.White.copy(alpha = 0.6f)
+                        )
+                    }
                 }
             }
         }

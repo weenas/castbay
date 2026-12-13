@@ -128,6 +128,9 @@ import com.weenas.castbay.service.ReceiverIssueMessages
 import com.weenas.castbay.viewmodel.AirPlayViewModel
 import com.weenas.castbay.ui.timedMeasure
 import com.weenas.castbay.ui.timedComposition
+import com.weenas.castbay.ui.Pressable
+import com.weenas.castbay.ui.PressableButton
+import com.weenas.castbay.ui.theme.LocalReducedMotion
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -579,11 +582,11 @@ private fun CrashNoticeCard(notice: AirPlayViewModel.CrashNotice, viewModel: Air
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 when (notice) {
                     AirPlayViewModel.CrashNotice.Ask -> {
-                        HomeButton(stringResource(R.string.crash_send), onClick = { viewModel.sendCrashReport() })
-                        HomeButton(stringResource(R.string.crash_dismiss), muted = true, onClick = { viewModel.dismissCrashNotice() })
+                        PressableButton(stringResource(R.string.crash_send), onClick = { viewModel.sendCrashReport() }, minWidth = LocalHomeButtonMinWidth.current)
+                        PressableButton(stringResource(R.string.crash_dismiss), onClick = { viewModel.dismissCrashNotice() }, muted = true, minWidth = LocalHomeButtonMinWidth.current)
                     }
                     AirPlayViewModel.CrashNotice.Sending -> {}
-                    else -> HomeButton(stringResource(R.string.crash_ok), muted = true, onClick = { viewModel.dismissCrashNotice() })
+                    else -> PressableButton(stringResource(R.string.crash_ok), onClick = { viewModel.dismissCrashNotice() }, muted = true, minWidth = LocalHomeButtonMinWidth.current)
                 }
             }
         }
@@ -614,10 +617,10 @@ private fun ConsentCard(viewModel: AirPlayViewModel) {
         Text(stringResource(R.string.consent_note), fontSize = 14.sp, color = Color.Gray, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         CompositionLocalProvider(LocalHomeButtonMinWidth provides 96.dp) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                HomeButton(stringResource(R.string.consent_stats, state(statistics)), Modifier.initialFocus(), muted = !statistics, onClick = { statistics = !statistics })
-                HomeButton(stringResource(R.string.consent_errors, state(errorReports)), muted = !errorReports, onClick = { errorReports = !errorReports })
+                PressableButton(stringResource(R.string.consent_stats, state(statistics)), onClick = { statistics = !statistics }, modifier = Modifier.initialFocus(), muted = !statistics, minWidth = LocalHomeButtonMinWidth.current)
+                PressableButton(stringResource(R.string.consent_errors, state(errorReports)), onClick = { errorReports = !errorReports }, muted = !errorReports, minWidth = LocalHomeButtonMinWidth.current)
             }
-            HomeButton(stringResource(R.string.consent_done), onClick = { viewModel.answerConsent(statistics, errorReports) })
+            PressableButton(stringResource(R.string.consent_done), onClick = { viewModel.answerConsent(statistics, errorReports) }, minWidth = LocalHomeButtonMinWidth.current)
         }
     }
 }
@@ -698,27 +701,28 @@ private fun HomeActions(
 @Composable
 private fun NetworkHomeAction(viewModel: AirPlayViewModel) {
     val network by viewModel.network.collectAsState()
-    var focused by remember { mutableStateOf(false) }
+    val reducedMotion = LocalReducedMotion.current
     val label = stringResource(R.string.info_network)
     val context = LocalContext.current
-    Surface(
+    Pressable(
         onClick = {
             if (!openNetworkSettings(context, network.type)) {
                 Toast.makeText(context, context.getString(R.string.network_settings_unavailable), Toast.LENGTH_SHORT).show()
             }
         },
-        shape = RoundedCornerShape(18.dp),
-        color = if (focused) Color(0xFF5441A8) else Color.Transparent,
-        border = if (focused) BorderStroke(2.dp, Color.White) else null,
+        label = label,
+        focusShape = RoundedCornerShape(18.dp),
         modifier = Modifier
-            .onFocusChanged { focused = it.hasFocus }
-            .animateContentSize()
+            .then(if (reducedMotion) Modifier else Modifier.animateContentSize())
             .height(44.dp)
             .widthIn(min = 48.dp)
-            .semantics { contentDescription = label }
-    ) {
+    ) { pressState ->
+        val focused = pressState.focused
         Row(
-            Modifier.padding(horizontal = if (focused) 12.dp else 12.dp),
+            Modifier
+                .clip(RoundedCornerShape(18.dp))
+                .background(if (focused) Color(0xFF5441A8) else Color.Transparent)
+                .padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -809,23 +813,24 @@ private fun HomeAction(
     badge: Boolean = false,
     onClick: () -> Unit
 ) {
-    var focused by remember { mutableStateOf(false) }
-    val surfaceColor = if (focused) Color(0xFF5441A8) else Color.Transparent
+    val reducedMotion = LocalReducedMotion.current
     Box {
-        Surface(
+        Pressable(
             onClick = onClick,
-            shape = RoundedCornerShape(18.dp),
-            color = surfaceColor,
-            border = if (focused) BorderStroke(2.dp, Color.White) else null,
+            label = label,
+            focusShape = RoundedCornerShape(18.dp),
             modifier = modifier
-                .onFocusChanged { focused = it.hasFocus }
-                .animateContentSize()
+                .then(if (reducedMotion) Modifier else Modifier.animateContentSize())
                 .height(44.dp)
                 .widthIn(min = 48.dp)
-                .semantics { contentDescription = label }
-        ) {
+        ) { pressState ->
+            val focused = pressState.focused
+            val surfaceColor = if (focused) Color(0xFF5441A8) else Color.Transparent
             Row(
-                modifier = Modifier.padding(horizontal = if (focused) 16.dp else 15.dp),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(surfaceColor)
+                    .padding(horizontal = if (focused) 16.dp else 15.dp),
                 horizontalArrangement = Arrangement.spacedBy(if (focused) 10.dp else 0.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -1037,9 +1042,9 @@ private fun BrowserCastPairingCard(state: BrowserCastPairingState, onRefresh: ()
                 is BrowserCastPairingState.Refreshing -> Text(stringResource(R.string.pairing_updating), color = Color(0xFFE0E0E5), fontSize = 15.sp)
                 is BrowserCastPairingState.Failed -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.pairing_failed), color = Color(0xFFFFB4AB), fontSize = 14.sp)
-                    HomeButton(stringResource(R.string.action_retry), onClick = onRefresh)
+                    PressableButton(stringResource(R.string.action_retry), onClick = onRefresh)
                 }
-                is BrowserCastPairingState.Ready -> HomeButton(stringResource(R.string.pairing_refresh), onClick = onRefresh)
+                is BrowserCastPairingState.Ready -> PressableButton(stringResource(R.string.pairing_refresh), onClick = onRefresh)
             }
         }
     }

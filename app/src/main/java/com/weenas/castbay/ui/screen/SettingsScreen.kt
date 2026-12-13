@@ -31,6 +31,7 @@ import com.weenas.castbay.R
 import com.weenas.castbay.ui.settingValueLabel
 import com.weenas.castbay.ui.AppBackground
 import com.weenas.castbay.ui.SegmentedChoice
+import com.weenas.castbay.ui.PressableButton
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.focus.FocusDirection
@@ -203,7 +204,7 @@ private fun KnownDevicesSetting(viewModel: AirPlayViewModel) {
         if (devices.isEmpty()) {
             Text(stringResource(R.string.setting_devices_none), color = Color.Gray, fontSize = 18.sp)
         } else {
-            HomeButton(stringResource(if (armed) R.string.setting_forget_confirm else R.string.setting_forget_known), muted = !armed) {
+            PressableButton(stringResource(if (armed) R.string.setting_forget_confirm else R.string.setting_forget_known), muted = !armed) {
                 if (!armed) {
                     armed = true
                 } else {
@@ -339,7 +340,7 @@ private fun ColumnScope.GeneralPage(
     CardDivider()
     val context = LocalContext.current
     SettingLine(stringResource(R.string.setting_notification_revival)) {
-        HomeButton(stringResource(R.string.setting_notification_revival_open), muted = true) {
+        PressableButton(stringResource(R.string.setting_notification_revival_open), muted = true) {
             runCatching {
                 context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
             }.onFailure {
@@ -378,7 +379,7 @@ private fun ColumnScope.GeneralPage(
         }
     }
     SettingLine(stringResource(R.string.setting_reset)) {
-        HomeButton(stringResource(if (armed) R.string.setting_reset_confirm else R.string.setting_reset_action), muted = !armed) {
+        PressableButton(stringResource(if (armed) R.string.setting_reset_confirm else R.string.setting_reset_action), muted = !armed) {
             if (!armed) {
                 armed = true
             } else {
@@ -520,7 +521,7 @@ private fun TextSetting(
                 }
         )
         Spacer(modifier = Modifier.width(16.dp))
-        HomeButton(stringResource(R.string.action_save), muted = !savable) { save() }
+        PressableButton(stringResource(R.string.action_save), muted = !savable) { save() }
     }
 }
 

@@ -10,7 +10,7 @@ const OPS_PATHS = new Set(['/api/stats', '/api/stats/delete', '/api/reports']);
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (LEGACY_HOSTS.has(url.hostname) && url.pathname !== '/latest.json' && !url.pathname.startsWith('/api/')) {
+    if (LEGACY_HOSTS.has(url.hostname) && url.pathname !== '/latest.json' && !url.pathname.startsWith('/api/') && !url.pathname.startsWith('/internal/') && url.pathname !== GOOGLE_VERIFICATION_PATH) {
       url.hostname = 'castbay.app';
       return Response.redirect(url.toString(), 301);
     }
@@ -49,6 +49,9 @@ export default {
         duplex: 'half',
       });
       return env.CAST_OPS.fetch(forwarded);
+    }
+    if (url.hostname === 'castbay.app' || url.hostname === 'www.castbay.app') {
+      return env.ASSETS.fetch(request);
     }
     return new Response(JSON.stringify({ error: 'not found' }), {
       status: 404,

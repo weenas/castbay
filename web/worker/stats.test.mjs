@@ -85,3 +85,24 @@ test('Google verification file is served as text/html', async () => {
   assert.equal(res.status, 200);
   assert.match(await res.text(), /google-site-verification: google4a41bd36656ece7a\.html/);
 });
+
+
+test('new host serves pages; legacy page paths redirect while API and latest.json stay on the old hosts', async () => {
+  const env = { ASSETS: { fetch: async () => new Response('page', { status: 200 }) } };
+  const home = await worker.fetch(new Request('https://castbay.app/'), env, { waitUntil() {} });
+  assert.equal(home.status, 200);
+
+  for (const host of ['castbay.weenas.com', 'castbay.yingwan.net']) {
+    const deep = await worker.fetch(new Request(`https://${host}/zh/guide?from=old`), env, { waitUntil() {} });
+    assert.equal(deep.status, 301);
+    assert.equal(deep.headers.get('Location'), 'https://castbay.app/zh/guide?from=old');
+
+    const latest = await worker.fetch(new Request(`https://${host}/latest.json`), env, { waitUntil() {} });
+    assert.equal(latest.status, 200);
+    assert.equal(latest.headers.get('Location'), null);
+
+    const stats = await worker.fetch(new Request(`https://${host}/api/stats`, { method: 'POST', body: '{}' }), {}, { waitUntil() {} });
+    assert.equal(stats.status, 503);
+    assert.equal(stats.headers.get('Location'), null);
+  }
+});

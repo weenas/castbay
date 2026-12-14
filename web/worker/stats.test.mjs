@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import worker from './index.js';
+
+test('all requests enter the Worker before static asset handling', async () => {
+  const config = await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
+  assert.match(config, /"run_worker_first":\s*\[\s*"\/\*"\s*\]/);
+});
 
 test('thin proxy forwards /api/stats, /api/stats/delete, /api/reports to CAST_OPS and strips X-CastBay-Client-IP', async () => {
   for (const path of ['/api/stats', '/api/stats/delete', '/api/reports']) {

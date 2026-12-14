@@ -206,7 +206,7 @@ class AirPlayViewModel(application: Application) : AndroidViewModel(application)
     /** Whether CastBay looks for updates itself: not in store builds (F-Droid), which the store updates. */
     private val checksUpdates get() = BuildConfig.SELF_UPDATE && _settings.value.checkUpdates
     private val _update = MutableStateFlow(if (checksUpdates) updateChecker.known() else null)
-    /** A newer CastBay on GitHub, found by the daily check (off in Settings, or a store build: none). */
+    /** A newer CastBay on GitHub, found by the periodic check (off in Settings, or a store build: none). */
     val update: StateFlow<com.weenas.castbay.service.AppUpdate?> = _update.asStateFlow()
 
     private fun checkForUpdate() {
@@ -232,7 +232,7 @@ class AirPlayViewModel(application: Application) : AndroidViewModel(application)
 
     /**
      * Checks for a newer version now (About's button). Pressing it is asking to check, so it
-     * works with the daily check turned off too.
+     * works with the periodic check turned off too.
      */
     fun checkForUpdateNow() {
         if (_updateCheck.value == UpdateCheck.CHECKING) return
@@ -379,7 +379,7 @@ class AirPlayViewModel(application: Application) : AndroidViewModel(application)
     fun attachBrowserCastRenderer(renderer: org.webrtc.SurfaceViewRenderer) = manager.attachBrowserCastRenderer(renderer)
     fun detachBrowserCastRenderer(renderer: org.webrtc.SurfaceViewRenderer) = manager.detachBrowserCastRenderer(renderer)
 
-    /** Turns the daily update check on or off; on checks now (if it hasn't today). */
+    /** Turns automatic update checks on or off; enabling it checks now. */
     fun setCheckUpdates(enabled: Boolean) {
         updateSettings { it.copy(checkUpdates = enabled) }
         checkForUpdate()

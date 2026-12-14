@@ -62,7 +62,7 @@ data class AppUpdate(
 }
 
 /**
- * Looks for a newer release at most once a day: first on the website (castbay.weenas.com
+ * Looks for a newer release at most once every six hours: first on the website (castbay.weenas.com
  * publishes latest.json with each release), through its relay where the website can't be
  * reached, then on GitHub. The one request sends nothing about the TV (the server sees an address, as for
  * any web page). The result is kept, so the home screen can show it at once and without
@@ -80,20 +80,27 @@ class UpdateChecker(context: Context, private val appVersion: String, private va
         return update.takeIf { isNewer(it.version, appVersion) }
     }
 
-    /** Asks if the last check was over a day ago (or [force]); then as [known]. */
+    /** Uses the cached result for six hours unless [force] is set; then as [known]. */
     fun check(nowMs: Long = System.currentTimeMillis(), force: Boolean = false): AppUpdate? {
-        if (!force && nowMs - preferences.getLong(KEY_CHECKED_AT, 0) < CHECK_INTERVAL_MS) return known()
-        fetch(nowMs)
-        // Without an answer, it is tried again at the next start.
-        return known()
+        return UpdateCheckCachePolicy.check(
+            nowMs = nowMs,
+            lastCheckedAtMs = preferences.getLong(KEY_CHECKED_AT, 0),
+            force = force,
+            cached = ::known
+        ) {
+            fetch(nowMs)
+            // Without an answer, it is tried again at the next start.
+            known()
+        }
     }
 
     /**
      * Asks now, whatever the time of the last check (About's Check for updates): a newer
      * release, null if this is the latest, or a failure if neither server answered.
      */
-    fun checkNow(nowMs: Long = System.currentTimeMillis()): Result<AppUpdate?> =
+    fun checkNow(nowMs: Long = System.currentTimeMillis()): Result<AppUpdate?> = UpdateCheckCachePolicy.checkNow {
         if (fetch(nowMs) != null) Result.success(known()) else Result.failure(java.io.IOException("no answer"))
+    }
 
     /** The latest release from the website, else GitHub, kept as [known]; null if neither answered. */
     private fun fetch(nowMs: Long): AppUpdate? {
@@ -144,7 +151,7 @@ class UpdateChecker(context: Context, private val appVersion: String, private va
     companion object {
         private const val TAG = "CastBayUpdate"
         private const val RELEASES_URL = "https://api.github.com/repos/weenas/castbay/releases?per_page=10"
-        private const val CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L
+        internal const val CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000L
         private const val TIMEOUT_MS = 10_000
         private const val KEY_UPDATE = "latest"
         private const val KEY_CHECKED_AT = "checked_at"
@@ -264,4 +271,17 @@ class UpdateChecker(context: Context, private val appVersion: String, private va
             return x.size.compareTo(y.size)
         }
     }
+}
+
+/** Centralizes the automatic cache window while keeping user-triggered refresh unconditional. */
+internal object UpdateCheckCachePolicy {
+    fun <T> check(
+        nowMs: Long,
+        lastCheckedAtMs: Long,
+        force: Boolean,
+        cached: () -> T,
+        fetch: () -> T
+    ): T = if (!force && nowMs - lastCheckedAtMs < UpdateChecker.CHECK_INTERVAL_MS) cached() else fetch()
+
+    fun <T> checkNow(fetch: () -> T): T = fetch()
 }

@@ -26,7 +26,7 @@ Yes, with **CastBay for PC**, a separate program for Windows 10/11 and Ubuntu or
 
 ### How do I install the APK on a TV?
 
-From the TV's browser (`castbay.weenas.com/apk`), a USB drive, your phone, an app on the TV or a computer with adb. The first time, the TV asks you to allow installing apps from that source. The [user guide](/guide#install-and-update) has each way step by step, where the setting is on Xiaomi, TCL, Sony and Google TVs, and what to do if it won't install.
+From the TV's browser (`castbay.app/apk`), a USB drive, your phone, an app on the TV or a computer with adb. The first time, the TV asks you to allow installing apps from that source. The [user guide](/guide#install-and-update) has each way step by step, where the setting is on Xiaomi, TCL, Sony and Google TVs, and what to do if it won't install.
 
 ### Can I trust the APK I download?
 

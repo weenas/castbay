@@ -18,16 +18,16 @@ intro: 'Everything about using CastBay, from installing it to each setting. For 
 
 ### 1. Get the APK
 
-The latest version is always at **castbay.weenas.com/apk** (the website's Download APK button); older ones are in the [changelog](/changelog). It is one APK for every device, 32-bit and 64-bit alike. CastBay needs Android 6.0 or later. It is also on [F-Droid](https://f-droid.org/packages/com.weenas.castbay/); see [where to get CastBay](/faq#where-can-i-get-castbay-and-can-i-switch-between-sources) before switching between them.
+The latest version is always at **castbay.app/apk** (the website's Download APK button); older ones are in the [changelog](/changelog). It is one APK for every device, 32-bit and 64-bit alike. CastBay needs Android 6.0 or later. It is also on [F-Droid](https://f-droid.org/packages/com.weenas.castbay/); see [where to get CastBay](/faq#where-can-i-get-castbay-and-can-i-switch-between-sources) before switching between them.
 
 ### 2. Put it on the device
 
 Use whichever way your device allows; most TVs offer more than one.
 
-- **The TV's browser**: type `castbay.weenas.com/apk` in its address bar. When the download finishes, open it and install.
+- **The TV's browser**: type `castbay.app/apk` in its address bar. When the download finishes, open it and install.
 - **A USB drive**: copy the APK onto a USB drive, plug it into the TV, and open the APK in the TV's file manager or media center. If the TV's own file manager doesn't show APK files, install a file manager from its app store first (ES File Explorer, File Commander and the like).
 - **From your phone**: apps such as Dangbei Assistant or Shafa Butler (当贝助手, 沙发管家), or the TV maker's own phone app (Xiaomi's TV Assistant, for example), send an APK from the phone to the TV over the home network and install it. Phone and TV must be on the same network.
-- **An app on the TV**: on Android TV and Google TV, install **Downloader** (or a file manager) from the Play Store, then enter `castbay.weenas.com/apk` in it. On Chinese TVs, an app store such as Dangbei Market (当贝市场) can install APKs too.
+- **An app on the TV**: on Android TV and Google TV, install **Downloader** (or a file manager) from the Play Store, then enter `castbay.app/apk` in it. On Chinese TVs, an app store such as Dangbei Market (当贝市场) can install APKs too.
 - **From a computer (adb)**: turn on the TV's developer options and network debugging (see below), then, with Android's platform tools on the computer:
 
   ```

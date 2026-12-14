@@ -18,16 +18,16 @@ intro: '从安装到每一个设置，映湾投屏的完整用法。遇到问题
 
 ### 1. 下载 APK
 
-最新版始终在 **castbay.weenas.com/apk**（即官网的"下载 APK"按钮），旧版本在[更新日志](/zh/changelog)里。所有设备通用同一个 APK，32 位和 64 位都可以装。映湾投屏需要 Android 6.0 及以上。映湾投屏也已上架 [F-Droid](https://f-droid.org/packages/com.weenas.castbay/)，在不同渠道之间切换前请先看[这条说明](/zh/faq#在哪里可以下载映湾投屏不同渠道之间能互相升级吗)。
+最新版始终在 **castbay.app/apk**（即官网的"下载 APK"按钮），旧版本在[更新日志](/zh/changelog)里。所有设备通用同一个 APK，32 位和 64 位都可以装。映湾投屏需要 Android 6.0 及以上。映湾投屏也已上架 [F-Droid](https://f-droid.org/packages/com.weenas.castbay/)，在不同渠道之间切换前请先看[这条说明](/zh/faq#在哪里可以下载映湾投屏不同渠道之间能互相升级吗)。
 
 ### 2. 装到设备上
 
 按设备支持的方式选一种即可，大部分电视都支持好几种。
 
-- **电视浏览器**：在地址栏输入 `castbay.weenas.com/apk`，下载完成后打开安装。
+- **电视浏览器**：在地址栏输入 `castbay.app/apk`，下载完成后打开安装。
 - **U 盘**：把 APK 拷到 U 盘，插到电视上，用电视的文件管理器或媒体中心打开安装。如果电视自带的文件管理器不显示 APK 文件，先从电视的应用商店装一个文件管理器（例如 ES 文件浏览器）。
 - **手机推送**：用当贝助手、沙发管家等手机 App，或电视厂商自己的手机 App（例如小米的"电视助手"），通过家里的网络把 APK 推送到电视上安装。手机和电视要在同一个网络里。
-- **电视上的 App**：Android TV 和 Google TV 可以在 Play 商店装 **Downloader**（或一个文件管理器），在里面输入 `castbay.weenas.com/apk` 下载安装。国产电视也可以通过当贝市场等应用商店安装 APK。
+- **电视上的 App**：Android TV 和 Google TV 可以在 Play 商店装 **Downloader**（或一个文件管理器），在里面输入 `castbay.app/apk` 下载安装。国产电视也可以通过当贝市场等应用商店安装 APK。
 - **用电脑安装（adb）**：打开电视的开发者选项和网络调试（见下文），在装有安卓 platform-tools 的电脑上运行：
 
   ```

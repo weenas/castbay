@@ -26,7 +26,7 @@ Nothing, unless you choose to. CastBay does not collect personal information, an
 
 ## Update check
 
-Once a day, CastBay asks cast.weenas.com (or castbay.weenas.com/latest.json), else GitHub (api.github.com), for the number of the latest CastBay version, so it can tell you when a newer one is out. The request contains nothing about you or your TV; the server sees your network's address, as for any web page (hosted by Cloudflare; GitHub's own policy applies to GitHub). The website only adds one to a counter for the day and the version number the request names (for example "1.10.0: 120 checks on that day"); the address is not kept, and this counts every app that asks, whether or not statistics are on. You can turn this off in Settings, under General.
+Once a day, CastBay asks cast.weenas.com (or castbay.app/latest.json), else GitHub (api.github.com), for the number of the latest CastBay version, so it can tell you when a newer one is out. The request contains nothing about you or your TV; the server sees your network's address, as for any web page (hosted by Cloudflare; GitHub's own policy applies to GitHub). The website only adds one to a counter for the day and the version number the request names (for example "1.10.0: 120 checks on that day"); the address is not kept, and this counts every app that asks, whether or not statistics are on. You can turn this off in Settings, under General.
 
 If you turn on **Receive Test Versions** in Settings, under General (off by default), CastBay also asks GitHub (api.github.com) for the list of CastBay's releases, test versions included, so it can offer a test version in About. That request, too, contains nothing about you or your TV; GitHub sees your network's address and GitHub's own policy applies.
 
@@ -55,7 +55,7 @@ A problem report is sent in two cases, both your choice:
 
 **Where it goes and for how long**
 
-The report is sent over HTTPS to this website (castbay.weenas.com, hosted by Cloudflare) and kept in its storage for 90 days, then deleted automatically. Only the developer can read it: there is no public link to it. You get a short report ID (such as CB-7K3F9Q) to give in your problem report; nothing else ties the report to you. Your network's address is used only to limit how many reports can be sent in a row and is not stored with the report. To have a report deleted sooner, open an issue on [GitHub](https://github.com/weenas/castbay/issues) with its ID.
+The report is sent over HTTPS to this website (castbay.app, hosted by Cloudflare) and kept in its storage for 90 days, then deleted automatically. Only the developer can read it: there is no public link to it. You get a short report ID (such as CB-7K3F9Q) to give in your problem report; nothing else ties the report to you. Your network's address is used only to limit how many reports can be sent in a row and is not stored with the report. To have a report deleted sooner, open an issue on [GitHub](https://github.com/weenas/castbay/issues) with its ID.
 
 ## CastBay for PC (the computer program)
 

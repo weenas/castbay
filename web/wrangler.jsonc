@@ -1,4 +1,4 @@
-// Thin showcase Worker for castbay.weenas.com: serves static assets (dist/),
+// Thin showcase Worker for castbay.app: serves static assets (dist/),
 // counts /latest.json update checks best-effort via CAST_OPS, and forwards
 // /api/stats, /api/stats/delete, and /api/reports to cast-ops.
 {
@@ -6,6 +6,8 @@
   "main": "worker/index.js",
   "compatibility_date": "2026-09-01",
   "routes": [
+    { "pattern": "castbay.app", "custom_domain": true },
+    { "pattern": "www.castbay.app", "custom_domain": true },
     { "pattern": "castbay.weenas.com", "custom_domain": true },
     { "pattern": "castbay.yingwan.net", "custom_domain": true }
   ],

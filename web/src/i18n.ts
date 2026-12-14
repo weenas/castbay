@@ -4,7 +4,7 @@ export type Lang = 'en' | 'zh';
 export const PAGES = ['index', 'download', 'guide', 'desktop-guide', 'tech', 'faq', 'changelog', 'compatibility', 'compare', 'feedback', 'voices', 'privacy'] as const;
 export type PageName = (typeof PAGES)[number];
 
-export const BASE_URL = 'https://castbay.weenas.com';
+export const BASE_URL = 'https://castbay.app';
 
 export const strings = {
   en: {
@@ -66,7 +66,7 @@ export function pagePath(lang: Lang, page: PageName): string {
 }
 
 /** The latest APK, served by the site itself (see integrations/latest-apk.mjs); short enough to type on a TV. */
-export const APK_URL = 'https://castbay.weenas.com/apk';
+export const APK_URL = 'https://castbay.app/apk';
 
 /** The SHA-256 fingerprint of the certificate every release APK is signed with (CN=CastBay, O=weenas). */
 export const CERT_SHA256 = 'a33fd34b57c7320068ccbcc2a5ee0c58e6112288048a80e609c98bc68a753d8d';

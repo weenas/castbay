@@ -4,11 +4,20 @@
 
 const GOOGLE_VERIFICATION_PATH = '/google4a41bd36656ece7a.html';
 const GOOGLE_VERIFICATION = 'google-site-verification: google4a41bd36656ece7a.html';
+const LEGACY_HOSTS = new Set(['castbay.weenas.com', 'castbay.yingwan.net']);
 const OPS_PATHS = new Set(['/api/stats', '/api/stats/delete', '/api/reports']);
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (LEGACY_HOSTS.has(url.hostname) && url.pathname !== '/latest.json' && !url.pathname.startsWith('/api/')) {
+      url.hostname = 'castbay.app';
+      return Response.redirect(url.toString(), 301);
+    }
+    if (url.hostname === 'www.castbay.app') {
+      url.hostname = 'castbay.app';
+      return Response.redirect(url.toString(), 301);
+    }
     if (url.pathname === '/latest.json' && (request.method === 'GET' || request.method === 'HEAD')) {
       if (request.method === 'GET' && env.CAST_OPS) {
         const checkReq = new Request('https://cast-ops.internal/internal/update-check', {

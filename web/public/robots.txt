@@ -4,4 +4,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://castbay.weenas.com/sitemap.xml
+Sitemap: https://castbay.app/sitemap.xml

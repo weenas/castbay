@@ -372,4 +372,6 @@
     <string name="setting_notification_revival_note">部分電視待機時會停止映灣投屏。開啟此授權後，Android 可在待機後重新繫結服務以恢復接收；僅用於恢復，不讀取通知內容。未授權不影響現有投屏功能。</string>
     <string name="setting_notification_revival_open">通知存取權設定</string>
     <string name="setting_notification_revival_unavailable">此電視無法開啟通知存取權設定。</string>
+    <string name="phone_not_supported_title">CastBay 是為電視設計的</string>
+    <string name="phone_not_supported_body">CastBay 可將電視、電視盒、車用螢幕或平板變成 AirPlay 與 DLNA 接收器。這台裝置是用來傳送投放內容的手機，不是接收端，因此無法在此執行接收器。請改在電視上安裝 CastBay。</string>
 </resources>

@@ -45,6 +45,8 @@ import com.weenas.castbay.ui.AppBackground
 import com.weenas.castbay.ui.hasTouchScreen
 import com.weenas.castbay.viewmodel.AirPlayViewModel
 
+const val WEBSITE_URL = "https://castbay.weenas.com"
+
 /** One topic: its title and text, which may name the TV with %1$s. */
 private data class HelpTopic(@StringRes val title: Int, @StringRes val body: Int)
 

@@ -673,17 +673,11 @@ private fun HomeActions(
     focusFirst: Boolean,
     spacing: Dp
 ) {
-    val update by viewModel.update.collectAsState()
     Row(
         modifier = Modifier.timedMeasure("home.actions"),
         horizontalArrangement = Arrangement.spacedBy(spacing),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        HomeAction(
-            label = stringResource(R.string.about), kind = HomeActionKind.ABOUT, badge = update != null,
-            modifier = if (focusFirst && viewModel.homeFocus == "about") Modifier.initialFocus() else Modifier,
-            onClick = { viewModel.navigateToAbout() }
-        )
         HomeAction(
             label = stringResource(R.string.help), kind = HomeActionKind.HELP,
             modifier = if (focusFirst && viewModel.homeFocus == "help") Modifier.initialFocus() else Modifier,
@@ -802,7 +796,7 @@ private fun openNetworkSettings(context: android.content.Context, type: NetworkS
     return false
 }
 
-private enum class HomeActionKind { SETTINGS, HELP, ABOUT }
+private enum class HomeActionKind { SETTINGS, HELP }
 
 /** The focused shortcut expands to show its name; the icons retain a sofa-friendly hit target. */
 @Composable
@@ -881,7 +875,7 @@ private fun HomeActionGlyph(kind: HomeActionKind, surfaceColor: Color, modifier:
                     drawPath(path, color)
                     drawCircle(color, centerRadius, center, style = stroke)
                 }
-                HomeActionKind.HELP, HomeActionKind.ABOUT -> {
+                HomeActionKind.HELP -> {
                     drawCircle(color, size.minDimension * 0.40f, center, style = stroke)
                 }
             }

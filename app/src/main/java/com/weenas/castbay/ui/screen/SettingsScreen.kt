@@ -57,13 +57,15 @@ import com.weenas.castbay.viewmodel.AirPlayViewModel
 import kotlinx.coroutines.delay
 
 /** Settings' pages, one tab each. */
-private enum class SettingsTab { CONNECTION, MIRRORING, PLAYBACK, GENERAL }
+internal enum class SettingsTab { CONNECTION, MIRRORING, PLAYBACK, GENERAL, ABOUT }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(viewModel: AirPlayViewModel) {
-    // Kept across the recreation a language change causes, so the General page stays open.
-    var tab by rememberSaveable { mutableStateOf(SettingsTab.CONNECTION) }
+internal fun SettingsScreen(
+    viewModel: AirPlayViewModel,
+    tab: SettingsTab,
+    onTabSelected: (SettingsTab) -> Unit
+) {
     // Starts on the tabs: no page scrolls, and no text field opens the keyboard. After a
     // language change recreates the screen, back on the language choice instead.
     val tabsFocus = remember { FocusRequester() }
@@ -96,7 +98,7 @@ fun SettingsScreen(viewModel: AirPlayViewModel) {
                     SettingsTab.entries,
                     display = { stringResource(it.title) },
                     modifier = Modifier.focusRequester(tabsFocus)
-                ) { tab = it }
+                ) { onTabSelected(it) }
             }
             if (narrow) {
                 // On a phone held upright: the tabs below the title, scrolling sideways.
@@ -124,6 +126,7 @@ fun SettingsScreen(viewModel: AirPlayViewModel) {
                         SettingsTab.MIRRORING -> MirroringPage(settings, viewModel)
                         SettingsTab.PLAYBACK -> PlaybackPage(settings, viewModel)
                         SettingsTab.GENERAL -> GeneralPage(settings, viewModel, languageFocus, recreateForLanguage)
+                        SettingsTab.ABOUT -> AboutScreen(viewModel)
                     }
                 }
             }
@@ -137,6 +140,7 @@ private val SettingsTab.title
         SettingsTab.MIRRORING -> R.string.section_mirroring
         SettingsTab.PLAYBACK -> R.string.section_playback
         SettingsTab.GENERAL -> R.string.section_general
+        SettingsTab.ABOUT -> R.string.about
     }
 
 /** What a page's settings affect, above its card. */
@@ -149,6 +153,7 @@ private val SettingsTab.note: Int?
         // Live, and also in the quick menu during playback.
         SettingsTab.PLAYBACK -> R.string.section_playback_note
         SettingsTab.GENERAL -> null
+        SettingsTab.ABOUT -> null
     }
 
 @Composable
@@ -362,14 +367,6 @@ private fun ColumnScope.GeneralPage(
         SwitchSetting(stringResource(R.string.setting_test_versions), settings.testVersions) { viewModel.setTestVersions(it) }
         Text(stringResource(R.string.setting_test_versions_note), color = Color.Gray, fontSize = 14.sp)
     }
-    CardDivider()
-    SwitchSetting(stringResource(R.string.setting_error_reports), settings.sendErrorReports) { viewModel.setSendErrorReports(it) }
-    Text(stringResource(R.string.setting_error_reports_note), color = Color.Gray, fontSize = 14.sp)
-    CardDivider()
-    val usageStatsOn by viewModel.usageStatsOn.collectAsState()
-    SwitchSetting(stringResource(R.string.setting_usage_stats), usageStatsOn) { viewModel.setUsageStats(it) }
-    Text(stringResource(R.string.setting_usage_stats_note), color = Color.Gray, fontSize = 14.sp)
-    CardDivider()
     // Two presses, so a stray OK doesn't wipe the device name and password.
     var armed by remember { mutableStateOf(false) }
     LaunchedEffect(armed) {

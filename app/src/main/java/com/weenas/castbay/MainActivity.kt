@@ -50,7 +50,7 @@ import com.weenas.castbay.ui.DeviceRequestDialog
 import com.weenas.castbay.ui.PairingPinDialog
 import com.weenas.castbay.ui.screen.MirrorScreen
 import com.weenas.castbay.ui.screen.SettingsScreen
-import com.weenas.castbay.ui.screen.AboutScreen
+import com.weenas.castbay.ui.screen.SettingsTab
 import com.weenas.castbay.ui.screen.ChangelogScreen
 import com.weenas.castbay.ui.screen.LicensesScreen
 import com.weenas.castbay.ui.screen.DiagnosticsScreen
@@ -263,16 +263,17 @@ private fun Screens() {
     }
     // Saved, so recreating the activity for a new language stays in Settings.
     var currentScreen by rememberSaveable { mutableStateOf("mirror") }
+    var settingsTab by rememberSaveable { mutableStateOf(SettingsTab.CONNECTION) }
     val viewModel: AirPlayViewModel = viewModel()
 
     val navigateTo by viewModel.navigateTo.collectAsState()
     val navigateBack by viewModel.navigateBack.collectAsState()
-    // Diagnostics is opened from About, or from the error screen; Back returns to where it came from.
-    var diagnosticsBack by rememberSaveable { mutableStateOf("about") }
+    // Diagnostics is opened from Settings or the error screen; Back returns to where it came from.
+    var diagnosticsBack by rememberSaveable { mutableStateOf("settings") }
 
     LaunchedEffect(navigateTo) {
         navigateTo?.let {
-            if (it == "diagnostics") diagnosticsBack = if (currentScreen == "mirror") "mirror" else "about"
+            if (it == "diagnostics") diagnosticsBack = if (currentScreen == "mirror") "mirror" else "settings"
             currentScreen = it
             viewModel.onNavigateToConsumed()
         }
@@ -285,7 +286,7 @@ private fun Screens() {
         }
     }
 
-    // A cast that starts while Settings or About is open takes the screen, as on an Apple TV.
+    // A cast that starts while Settings is open takes the screen, as on an Apple TV.
     // Only on the transition: opening Settings during a cast still works.
     val state by viewModel.state.collectAsState()
     val streaming = state.connectionState == com.weenas.castbay.service.AirPlayConnectionState.Streaming
@@ -293,12 +294,12 @@ private fun Screens() {
         if (streaming) currentScreen = "mirror"
     }
 
-    // The remote's Back key leaves Settings, Help and About for the home screen instead of closing the app.
+    // The remote's Back key leaves Settings and Help for the home screen instead of closing the app.
     BackHandler(enabled = currentScreen != "mirror") {
-        // Diagnostics and the release notes are opened from About, and go back there.
+        // Diagnostics and release notes opened from the About tab return to Settings.
         currentScreen = when (currentScreen) {
             "diagnostics" -> diagnosticsBack
-            "changelog", "licenses" -> "about"
+            "changelog", "licenses" -> "settings"
             else -> "mirror"
         }
     }
@@ -306,9 +307,8 @@ private fun Screens() {
     Box(modifier = Modifier.fillMaxSize().timedMeasure("screen.$currentScreen")) {
         when (currentScreen) {
             "mirror" -> timedComposition("screen.mirror") { MirrorScreen(viewModel = viewModel) }
-            "settings" -> SettingsScreen(viewModel = viewModel)
+            "settings" -> SettingsScreen(viewModel = viewModel, tab = settingsTab, onTabSelected = { settingsTab = it })
             "help" -> HelpScreen(viewModel = viewModel)
-            "about" -> AboutScreen(viewModel = viewModel)
             "diagnostics" -> DiagnosticsScreen()
             "changelog" -> ChangelogScreen(viewModel = viewModel)
             "licenses" -> LicensesScreen()

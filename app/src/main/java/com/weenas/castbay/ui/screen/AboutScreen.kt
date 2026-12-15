@@ -1,69 +1,72 @@
 package com.weenas.castbay.ui.screen
 
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.activity.compose.BackHandler
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
 import com.weenas.castbay.BuildConfig
 import com.weenas.castbay.R
+import com.weenas.castbay.service.NetworkCheck
 import com.weenas.castbay.service.UpdateInstall
-import com.weenas.castbay.ui.AppBackground
-import com.weenas.castbay.ui.BrandSlogan
-import com.weenas.castbay.ui.BrandTitle
-import com.weenas.castbay.ui.QrCode
 import com.weenas.castbay.ui.isNarrowScreen
+import com.weenas.castbay.ui.SegmentedChoice
 import com.weenas.castbay.ui.usingKeys
 import com.weenas.castbay.util.AppVersion
+import com.weenas.castbay.util.LogReport
 import com.weenas.castbay.viewmodel.AirPlayViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-const val WEBSITE_URL = "https://castbay.weenas.com"
-/** The latest APK, from the website (short enough to type on a TV, too). */
-private const val APK_URL = "https://castbay.weenas.com/apk"
-
-/**
- * The app, its version and where to find more. Legal documents open in-app so they can be read
- * and scrolled with a TV remote; Back restores focus to the button that opened the document.
- */
+/** The About tab in Settings. Legal documents and diagnostics stay inside the app. */
 @Composable
 fun AboutScreen(viewModel: AirPlayViewModel) {
     val context = LocalContext.current
+    val settings by viewModel.settings.collectAsState()
+    val usageStatsOn by viewModel.usageStatsOn.collectAsState()
+    val sharingEnabled = usageStatsOn || settings.sendErrorReports
     val version = remember { AppVersion.name(context) }
     val update by viewModel.update.collectAsState()
     var document by remember { mutableStateOf<AboutDocument?>(null) }
     var lastDocumentButton by remember { mutableStateOf(AboutDocument.TERMS) }
     var restoreDocumentFocus by remember { mutableStateOf(false) }
-    var defaultFocusPending by remember { mutableStateOf(true) }
+    var networkCheckOpen by remember { mutableStateOf(false) }
+    var upload by remember { mutableStateOf<AboutUpload?>(null) }
     val termsFocus = remember { FocusRequester() }
     val privacyFocus = remember { FocusRequester() }
     val licensesFocus = remember { FocusRequester() }
+    val scope = rememberCoroutineScope()
+    val keys = usingKeys()
 
     fun closeDocument() {
         document = null
         restoreDocumentFocus = true
     }
 
-    BackHandler(enabled = document == AboutDocument.TERMS || document == AboutDocument.PRIVACY) {
-        closeDocument()
-    }
     LaunchedEffect(document, restoreDocumentFocus) {
         if (document == null && restoreDocumentFocus) {
             val requester = when (lastDocumentButton) {
@@ -76,70 +79,63 @@ fun AboutScreen(viewModel: AirPlayViewModel) {
         }
     }
 
-    if (document != null) {
-        when (document) {
-            AboutDocument.TERMS -> LegalDocumentScreen(
-                title = stringResource(R.string.legal_terms_title),
-                effectiveDate = stringResource(R.string.legal_effective_date),
-                asset = "legal/terms",
-                document = AboutDocument.TERMS
-            )
-            AboutDocument.PRIVACY -> LegalDocumentScreen(
-                title = stringResource(R.string.legal_privacy_title),
-                effectiveDate = stringResource(R.string.legal_effective_date),
-                asset = "legal/privacy",
-                document = AboutDocument.PRIVACY
-            )
-            AboutDocument.LICENSES -> LicensesScreen(onClose = ::closeDocument)
-            null -> Unit
-        }
-        return
-    }
-
-    // A link this device couldn't open (no browser, as on many TVs): its QR code, for a phone.
-    var linkForPhone by remember { mutableStateOf<String?>(null) }
-    val qrUrl = linkForPhone ?: APK_URL
-    val qr = remember(qrUrl) { QrCode.bitmap(qrUrl, 512)?.asImageBitmap() }
-
-    // Beside each other on a TV or a car's screen; the QR code goes below on a phone held
-    // upright, where the text would otherwise be squeezed to a letter a line.
-    val narrow = isNarrowScreen()
-    val info: @Composable ColumnScope.() -> Unit = {
-        BrandTitle()
-        Spacer(modifier = Modifier.height(12.dp))
-        BrandSlogan()
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(stringResource(R.string.app_tagline), fontSize = 20.sp, color = Color.White.copy(alpha = 0.7f))
-        Spacer(modifier = Modifier.height(28.dp))
-        AboutLine(stringResource(R.string.info_version), version)
-        if (update == null && BuildConfig.SELF_UPDATE) CheckAction(viewModel, defaultFocusPending)
-        update?.let {
-            Text(
-                stringResource(R.string.about_update, it.version),
-                fontSize = 18.sp,
-                color = UPDATE_COLOR,
-                modifier = Modifier.padding(start = 120.dp, bottom = 4.dp)
-            )
-            val hasNotes = it.notesSince(version).isNotEmpty()
-            if (BuildConfig.SELF_UPDATE && it.apkUrls.isNotEmpty()) {
-                UpdateAction(viewModel, it.version, onNotes = if (hasNotes) viewModel::navigateToChangelog else null)
-            } else if (hasNotes) {
-                // Store builds don't install, but can still say what is new.
-                HomeButton(
-                    stringResource(R.string.update_notes), Modifier.padding(start = 120.dp, top = 8.dp, bottom = 12.dp),
-                    muted = true, onClick = viewModel::navigateToChangelog
-                )
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        AboutRow(stringResource(R.string.about_data_sharing)) {
+            SegmentedChoice(
+                sharingEnabled,
+                listOf(false, true),
+                { stringResource(if (it) R.string.on else R.string.off) }
+            ) { enabled ->
+                viewModel.setUsageStats(enabled)
+                viewModel.setSendErrorReports(enabled)
             }
         }
-        // Keep a TV without focusable links on the update action until a legal page is opened.
-        LaunchedEffect(Unit) { defaultFocusPending = false }
-        Spacer(modifier = Modifier.height(16.dp))
-        HomeButton(
-            stringResource(R.string.about_diagnostics),
-            muted = true,
-            onClick = { viewModel.navigateToDiagnostics() }
-        )
-        Spacer(modifier = Modifier.height(20.dp))
+        AboutRow(stringResource(R.string.report_upload)) {
+            HomeButton(stringResource(R.string.about_upload_logs), onClick = {
+                upload = AboutUpload.Preparing
+                scope.launch {
+                    val text = withContext(Dispatchers.IO) { LogReport.build(context) }
+                    upload = AboutUpload.Confirm(text)
+                }
+            })
+        }
+        AboutRow(stringResource(R.string.netcheck_heading)) {
+            HomeButton(stringResource(R.string.netcheck_run), onClick = { networkCheckOpen = true })
+        }
+        AboutRow("${stringResource(R.string.info_version)} $version") {
+            val latest = update
+            if (latest == null) {
+                CheckAction(viewModel)
+            } else {
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        stringResource(R.string.about_update, latest.version),
+                        fontSize = 15.sp,
+                        color = UPDATE_COLOR,
+                        textAlign = TextAlign.End
+                    )
+                    val hasNotes = latest.notesSince(version).isNotEmpty()
+                    if (BuildConfig.SELF_UPDATE && latest.apkUrls.isNotEmpty()) {
+                        UpdateAction(
+                            viewModel,
+                            latest.version,
+                            modifier = Modifier.padding(top = 4.dp),
+                            onNotes = if (hasNotes) viewModel::navigateToChangelog else null
+                        )
+                    } else if (hasNotes) {
+                        HomeButton(stringResource(R.string.update_notes), muted = true, onClick = viewModel::navigateToChangelog)
+                    }
+                }
+            }
+        }
+        AboutRow(stringResource(R.string.about_diagnostics)) {
+            HomeButton(stringResource(R.string.about_diagnostics), muted = true, onClick = viewModel::navigateToDiagnostics)
+        }
+
+        Spacer(Modifier.height(8.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
@@ -151,7 +147,6 @@ fun AboutScreen(viewModel: AirPlayViewModel) {
                 muted = true,
                 onClick = {
                     lastDocumentButton = AboutDocument.TERMS
-                    defaultFocusPending = false
                     document = AboutDocument.TERMS
                 }
             )
@@ -161,7 +156,6 @@ fun AboutScreen(viewModel: AirPlayViewModel) {
                 muted = true,
                 onClick = {
                     lastDocumentButton = AboutDocument.PRIVACY
-                    defaultFocusPending = false
                     document = AboutDocument.PRIVACY
                 }
             )
@@ -171,115 +165,193 @@ fun AboutScreen(viewModel: AirPlayViewModel) {
                 muted = true,
                 onClick = {
                     lastDocumentButton = AboutDocument.LICENSES
-                    defaultFocusPending = false
                     document = AboutDocument.LICENSES
                 }
             )
         }
     }
-    val qrCode: @Composable (ImageBitmap) -> Unit = { bitmap ->
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(
-                bitmap = bitmap,
-                contentDescription = qrUrl,
-                filterQuality = FilterQuality.None,
-                modifier = Modifier
-                    .size(220.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White)
-                    .padding(10.dp)
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                linkForPhone?.let { stringResource(R.string.about_scan_link, it.removePrefix("https://")) }
-                    ?: stringResource(if (update != null) R.string.about_scan_update else R.string.about_scan),
-                fontSize = 15.sp,
-                color = if (update != null && linkForPhone == null) UPDATE_COLOR else Color.White.copy(alpha = 0.7f),
-                textAlign = TextAlign.Center,
-                modifier = Modifier.widthIn(max = 260.dp)
-            )
-        }
-    }
 
-    AppBackground {
-        // Centred on a TV; on a short screen (a car's, a phone on its side) it scrolls rather
-        // than cutting off what's below the version.
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val scrolling = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .heightIn(min = maxHeight)
-            if (narrow) {
-                Column(modifier = scrolling.padding(horizontal = 24.dp, vertical = 32.dp)) {
-                    info()
-                    if (qr != null) {
-                        Spacer(modifier = Modifier.height(32.dp))
-                        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { qrCode(qr) }
-                    }
-                }
-            } else {
-                Row(
-                    modifier = scrolling.padding(horizontal = 64.dp, vertical = 40.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f), content = info)
-                    if (qr != null) {
-                        Spacer(modifier = Modifier.width(48.dp))
-                        qrCode(qr)
-                    }
+    document?.let { opened ->
+        Dialog(
+            onDismissRequest = ::closeDocument,
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Box(Modifier.fillMaxSize().background(Color(0xFF100E19))) {
+                when (opened) {
+                    AboutDocument.TERMS -> LegalDocumentScreen(
+                        title = stringResource(R.string.legal_terms_title),
+                        effectiveDate = stringResource(R.string.legal_effective_date),
+                        asset = "legal/terms",
+                        document = opened
+                    )
+                    AboutDocument.PRIVACY -> LegalDocumentScreen(
+                        title = stringResource(R.string.legal_privacy_title),
+                        effectiveDate = stringResource(R.string.legal_effective_date),
+                        asset = "legal/privacy",
+                        document = opened
+                    )
+                    AboutDocument.LICENSES -> LicensesScreen(onClose = ::closeDocument)
                 }
             }
         }
     }
+
+    if (networkCheckOpen) {
+        NetworkCheckDialog(onDismiss = { networkCheckOpen = false })
+    }
+    if (upload != null) {
+        UploadLogDialog(
+            upload = upload!!,
+            onDismiss = { upload = null },
+            onRetry = { text ->
+                upload = AboutUpload.Sending
+                scope.launch {
+                    val result = withContext(Dispatchers.IO) { LogReport.upload(context, text, version) }
+                    upload = result.fold(
+                        { AboutUpload.Done(it) },
+                        { AboutUpload.Failed(text, it is LogReport.TooManyReports, LogReport.reason(it)) }
+                    )
+                }
+            }
+        )
+    }
 }
 
-/** Checks for a newer version now, and says how it went; a newer one replaces it with [UpdateAction]. */
 @Composable
-private fun CheckAction(viewModel: AirPlayViewModel, takeDefaultFocus: Boolean) {
-    val state by viewModel.updateCheck.collectAsState()
-    val focus = remember { FocusRequester() }
+private fun AboutRow(label: String, control: @Composable () -> Unit) {
+    val narrow = isNarrowScreen()
+    if (narrow) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+            Text(label, color = Color.White, fontSize = 18.sp)
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { control() }
+        }
+    } else {
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(label, color = Color.White, fontSize = 18.sp, modifier = Modifier.weight(1f))
+            control()
+        }
+    }
+}
+
+private sealed interface AboutUpload {
+    data object Preparing : AboutUpload
+    data class Confirm(val text: String) : AboutUpload
+    data object Sending : AboutUpload
+    data class Done(val id: String) : AboutUpload
+    data class Failed(val text: String, val tooMany: Boolean, val reason: String) : AboutUpload
+}
+
+@Composable
+private fun UploadLogDialog(upload: AboutUpload, onDismiss: () -> Unit, onRetry: (String) -> Unit) {
+    val message = when (upload) {
+        AboutUpload.Preparing -> stringResource(R.string.report_preparing)
+        AboutUpload.Sending -> stringResource(R.string.report_sending)
+        is AboutUpload.Confirm -> stringResource(R.string.report_confirm, (upload.text.toByteArray().size + 1023) / 1024)
+        is AboutUpload.Done -> stringResource(R.string.report_done) + " " + upload.id
+        is AboutUpload.Failed -> if (upload.tooMany) stringResource(R.string.report_too_many)
+            else stringResource(R.string.report_failed, upload.reason)
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.about_upload_logs)) },
+        text = { Text(message) },
+        confirmButton = {
+            when (upload) {
+                is AboutUpload.Confirm -> HomeButton(stringResource(R.string.report_send), onClick = { onRetry(upload.text) })
+                is AboutUpload.Failed -> HomeButton(stringResource(R.string.report_retry), onClick = { onRetry(upload.text) })
+                is AboutUpload.Done -> HomeButton(stringResource(R.string.close), onClick = onDismiss)
+                else -> CircularProgressIndicator(Modifier.size(28.dp), color = Color(0xFF79D9F7))
+            }
+        },
+        dismissButton = {
+            if (upload is AboutUpload.Confirm || upload is AboutUpload.Failed) {
+                HomeButton(stringResource(R.string.report_cancel), muted = true, onClick = onDismiss)
+            }
+        }
+    )
+}
+
+@Composable
+private fun NetworkCheckDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    var results by remember { mutableStateOf<List<NetworkCheck.Result>?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    val first = remember { FocusRequester() }
     val keys = usingKeys()
-    LaunchedEffect(Unit) { if (keys && takeDefaultFocus) focus.requestFocus() }
-    Row(
-        modifier = Modifier.padding(start = 120.dp, top = 4.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        val checking = state == AirPlayViewModel.UpdateCheck.CHECKING
+    LaunchedEffect(Unit) {
+        runCatching { NetworkCheck.run(context) }
+            .onSuccess { results = it }
+            .onFailure { failed = true }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.netcheck_heading)) },
+        text = {
+            Column {
+                Text(
+                    stringResource(R.string.netcheck_intro),
+                    fontSize = 14.sp,
+                    color = Color.White.copy(alpha = 0.72f),
+                    modifier = Modifier.padding(bottom = 10.dp)
+                )
+                when {
+                    results != null -> LazyColumn(
+                        modifier = Modifier.heightIn(max = 360.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        items(results!!.size) { index ->
+                            CheckRow(results!![index], if (index == 0) Modifier.focusRequester(first) else Modifier)
+                        }
+                    }
+                    failed -> Text(stringResource(R.string.netcheck_failed), color = Color(0xFFFF8A80))
+                    else -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        CircularProgressIndicator(Modifier.size(24.dp), color = Color(0xFF79D9F7))
+                        Text(stringResource(R.string.netcheck_running))
+                    }
+                }
+            }
+        },
+        confirmButton = { HomeButton(stringResource(R.string.close), onClick = onDismiss) }
+    )
+    LaunchedEffect(results, keys) {
+        if (keys && results != null) runCatching { first.requestFocus() }
+    }
+}
+
+/** Checks for a newer version now, and says how it went. */
+@Composable
+private fun CheckAction(viewModel: AirPlayViewModel) {
+    val state by viewModel.updateCheck.collectAsState()
+    val checking = state == AirPlayViewModel.UpdateCheck.CHECKING
+    Column(horizontalAlignment = Alignment.End) {
         HomeButton(
             text = stringResource(if (checking) R.string.update_checking else R.string.update_check),
             muted = checking,
-            modifier = Modifier.focusRequester(focus),
-            onClick = { viewModel.checkForUpdateNow() }
+            onClick = { if (!checking) viewModel.checkForUpdateNow() }
         )
         val note = when (state) {
             AirPlayViewModel.UpdateCheck.UP_TO_DATE -> R.string.update_latest
             AirPlayViewModel.UpdateCheck.FAILED -> R.string.update_check_failed
             else -> null
         }
-        note?.let {
-            Spacer(modifier = Modifier.width(16.dp))
-            Text(stringResource(it), fontSize = 15.sp, color = Color.White.copy(alpha = 0.75f))
-        }
+        note?.let { Text(stringResource(it), fontSize = 14.sp, color = Color.White.copy(alpha = 0.7f), modifier = Modifier.padding(top = 4.dp)) }
     }
 }
 
-/**
- * Downloads and installs the new version when pressed, with how far it has got; focused on
- * opening, so OK is all it takes.
- */
+/** Downloads and installs the new version when pressed. */
 @Composable
 internal fun UpdateAction(
     viewModel: AirPlayViewModel,
     version: String,
-    modifier: Modifier = Modifier.padding(start = 120.dp, top = 8.dp, bottom = 12.dp),
-    /** Opens the new versions' release notes; no button without it. */
+    modifier: Modifier = Modifier.padding(vertical = 4.dp),
     onNotes: (() -> Unit)? = null
 ) {
     val state by viewModel.updateInstall.collectAsState()
-    val focus = remember { FocusRequester() }
-    val keys = usingKeys()
-    LaunchedEffect(Unit) { if (keys) focus.requestFocus() }
-    Column(modifier = modifier) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.End) {
         val busy = state is UpdateInstall.Downloading || state is UpdateInstall.Installing
         HomeButton(
             text = when (val s = state) {
@@ -289,11 +361,9 @@ internal fun UpdateAction(
                 else -> stringResource(R.string.update_install, version)
             },
             muted = busy,
-            modifier = Modifier.focusRequester(focus),
             onClick = { if (!busy) viewModel.installUpdate() }
         )
-        // Below it: beside it, the two didn't fit next to the QR code.
-        if (onNotes != null) HomeButton(stringResource(R.string.update_notes), Modifier.padding(top = 10.dp), muted = true, onClick = onNotes)
+        if (onNotes != null) HomeButton(stringResource(R.string.update_notes), Modifier.padding(top = 8.dp), muted = true, onClick = onNotes)
         val note = when (val s = state) {
             UpdateInstall.Installing -> R.string.update_installing
             is UpdateInstall.Failed -> when (s.reason) {
@@ -303,26 +373,10 @@ internal fun UpdateAction(
             }
             else -> null
         }
-        note?.let {
-            Text(
-                stringResource(it),
-                fontSize = 15.sp,
-                color = Color.White.copy(alpha = 0.75f),
-                modifier = Modifier.padding(top = 8.dp).widthIn(max = 520.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun AboutLine(label: String, value: String) {
-    Row(modifier = Modifier.padding(vertical = 5.dp)) {
-        Text(label, fontSize = 18.sp, color = Color.White.copy(alpha = 0.6f), modifier = Modifier.width(120.dp))
-        Text(value, fontSize = 18.sp, color = Color.White)
+        note?.let { Text(stringResource(it), fontSize = 14.sp, color = Color.White.copy(alpha = 0.7f), modifier = Modifier.padding(top = 6.dp)) }
     }
 }
 
 internal enum class AboutDocument { TERMS, PRIVACY, LICENSES }
 
-/** The new-version notice: the accent purple, bright on the dark background. */
 private val UPDATE_COLOR = Color(0xFFB9A6FF)

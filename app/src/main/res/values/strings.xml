@@ -184,6 +184,8 @@
 
     <!-- About -->
     <string name="about">About</string>
+    <string name="about_data_sharing">Anonymous statistics and crash reports</string>
+    <string name="about_upload_logs">Upload logs</string>
     <string name="about_terms">Terms of Use</string>
     <string name="about_privacy">Privacy Policy</string>
     <string name="about_licenses">Open-Source Licenses</string>
@@ -238,6 +240,7 @@
     <string name="diagnostics_clear">Clear</string>
     <string name="netcheck_run">Run network check</string>
     <string name="netcheck_running">Checking…</string>
+    <string name="netcheck_failed">The network check could not finish. Try again.</string>
     <string name="netcheck_heading">Network check</string>
     <string name="netcheck_intro">Only reads the receiver\'s state: it doesn\'t restart it or interrupt a cast. What only the phone or router can tell shows as Can\'t verify.</string>
     <string name="netcheck_pass">Pass</string>

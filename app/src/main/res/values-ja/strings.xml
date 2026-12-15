@@ -161,6 +161,8 @@
     <string name="setting_append_tv_name_note">スマートフォンでの表示名：%1$s</string>
     <string name="frame_rate_fps">%1$d FPS</string>
     <string name="about">アプリ情報</string>
+    <string name="about_data_sharing">匿名統計とクラッシュレポート</string>
+    <string name="about_upload_logs">ログをアップロード</string>
     <string name="about_terms">利用規約</string>
     <string name="about_privacy">プライバシーポリシー</string>
     <string name="about_licenses">オープンソースライセンス</string>
@@ -215,6 +217,7 @@
     <string name="diagnostics_clear">消去</string>
     <string name="netcheck_run">ネットワークチェックを実行</string>
     <string name="netcheck_running">チェック中…</string>
+    <string name="netcheck_failed">ネットワークチェックを完了できませんでした。もう一度お試しください。</string>
     <string name="netcheck_heading">ネットワークチェック</string>
     <string name="netcheck_intro">レシーバーの状態を読み取るだけで、再起動したりキャストを中断したりすることはありません。スマートフォンやルーター側でしか確認できない項目は「確認不可」と表示されます。</string>
     <string name="netcheck_pass">正常</string>

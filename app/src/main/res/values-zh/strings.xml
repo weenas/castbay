@@ -180,6 +180,8 @@
     <string name="frame_rate_fps">%1$d 帧/秒</string>
     <!-- About -->
     <string name="about">关于</string>
+    <string name="about_data_sharing">匿名统计与崩溃报告</string>
+    <string name="about_upload_logs">上传日志</string>
     <string name="about_terms">用户协议</string>
     <string name="about_privacy">隐私政策</string>
     <string name="about_licenses">开源许可</string>
@@ -234,6 +236,7 @@
     <string name="diagnostics_clear">清除记录</string>
     <string name="netcheck_run">网络自检</string>
     <string name="netcheck_running">正在检查…</string>
+    <string name="netcheck_failed">网络自检未能完成，请重试。</string>
     <string name="netcheck_heading">网络自检</string>
     <string name="netcheck_intro">只读取接收服务的状态，不会重启服务，也不会打断正在进行的投屏。只有手机或路由器才能确认的情况会显示为“无法确认”。</string>
     <string name="netcheck_pass">正常</string>

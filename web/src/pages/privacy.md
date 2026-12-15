@@ -12,7 +12,7 @@ CastBay is an open-source casting receiver app for Android TVs, car displays and
 
 ## What we collect
 
-Nothing, unless you choose to. CastBay does not collect personal information, and does not send your usage to us or anyone else on its own. Only two things can reach us from the app, both off until you choose them: a [problem report](#problem-reports-only-when-you-send-one), with personal details taken out first, and [anonymous usage statistics](#usage-statistics-only-if-you-turn-them-on). The first time you open the app, a card on the home screen asks once whether to send anonymous statistics and error reports; both stay off unless you turn them on there, and Settings, under General, changes them at any time.
+Nothing, unless you choose to. CastBay does not collect personal information, and does not send your usage to us or anyone else on its own. Only two things can reach us from the app, both off until you choose them: a [problem report](#problem-reports-only-when-you-send-one), with personal details taken out first, and [anonymous usage statistics](#usage-statistics-only-if-you-turn-them-on). The first time you open the app, a card on the home screen asks once whether to send anonymous statistics and error reports; both stay off unless you turn them on there. On Android, Settings → About has one switch for both features: it is off by default, and turning it off disables both and deletes the statistics already sent. CastBay for PC keeps the two choices separate in Settings.
 
 ## What you cast
 
@@ -36,8 +36,8 @@ Only when you choose **Download and install** on the About screen does CastBay d
 
 A problem report is sent in two cases, both your choice:
 
-- **You upload one**: About → Diagnostics → **Upload log**, useful on a device you can't connect to a computer (a car display, for example). Nothing is sent until you press Upload on the screen that says what will be sent.
-- **After CastBay stopped unexpectedly** (a crash, or Android closing it as not responding): when it next starts, the home screen asks whether to send a report about it, and sends one only if you press Send. If you turn on **Send Error Reports** (Settings → General, off by default), such reports are sent without asking; turn it off to stop that.
+- **You upload one**: Settings → About → **Upload logs**, useful on a device you can't connect to a computer (a car display, for example). Nothing is sent until you press Upload on the screen that says what will be sent.
+- **After CastBay stopped unexpectedly** (a crash, or Android closing it as not responding): when it next starts, the home screen asks whether to send a report about it, and sends one only if you press Send. On Android, turning on the combined **Anonymous statistics and crash reports** switch in Settings → About (off by default) sends these reports without asking; turning it off stops that. CastBay for PC has a separate **Send error reports** switch in Settings, off by default.
 
 **What a report contains**
 
@@ -79,7 +79,7 @@ It is kept and read as the TV app's reports are (see above): over HTTPS to cast.
 
 ## Usage statistics (only if you turn them on)
 
-**Send Anonymous Usage Statistics** (Settings → General) is off by default; nothing is counted while it is off. The home screen asks about it once, in a card with both switches off; it only turns on if you turn it on there. When you turn it on, CastBay makes a random installation ID (it says nothing about the device or you) and counts, on the device, what happens each day. Once a day it sends the previous day's summary to this website:
+On Android, **Anonymous statistics and crash reports** (Settings → About) is off by default; nothing is counted while it is off. The home screen asks about it once, in a card with both choices off; it only turns on if you turn it on there. CastBay for PC keeps its statistics choice separate in Settings. When you turn it on, CastBay makes a random installation ID (it says nothing about the device or you) and counts, on the device, what happens each day. Once a day it sends the previous day's summary to this website:
 
 | Sent | Example |
 | --- | --- |
@@ -116,7 +116,7 @@ Never sent: the computer's or receivers' names, window titles or screen contents
 
 Your settings (such as the device name and casting password) stay on the TV and are never uploaded, as does the list of devices that have cast to it (their names and AirPlay device IDs, whether each is allowed, and the pairing keys of devices paired with a PIN). You can remove the devices in Settings; uninstalling CastBay deletes all of it.
 
-The record on About → Diagnostics (recent starts, keys, taps and audio-focus events, and the device's model, Android version and screen size) also stays on the device, at most the latest 120 events: it is only shown when you open that screen, can be cleared there, and leaves the device only in a problem report you upload.
+The record on Settings → About → Diagnostics (recent starts, keys, taps and audio-focus events, and the device's model, Android version and screen size) also stays on the device, at most the latest 120 events: it is only shown when you open that screen, can be cleared there, and leaves the device only in a problem report you upload.
 
 CastBay also keeps its recent log in its own storage on the device, the current run's and the previous one's, a few hundred KB at most, so that a problem report can show what happened before a crash. No other app can read it; it leaves the device only in a problem report you send, with personal details taken out as above, and uninstalling CastBay deletes it.
 

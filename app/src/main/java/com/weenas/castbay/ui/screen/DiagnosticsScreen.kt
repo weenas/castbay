@@ -218,7 +218,7 @@ private fun Heading(text: String) {
 
 /** One item of the network check: its outcome, what was found and, if any, what to do. Focusable for the remote. */
 @Composable
-private fun CheckRow(result: NetworkCheck.Result) {
+internal fun CheckRow(result: NetworkCheck.Result, modifier: Modifier = Modifier) {
     var focused by remember { mutableStateOf(false) }
     val (badge, badgeColor) = when (result.outcome) {
         NetworkCheck.Outcome.PASS -> stringResource(R.string.netcheck_pass) to Color(0xFF69F0AE)
@@ -227,7 +227,7 @@ private fun CheckRow(result: NetworkCheck.Result) {
     }
     val (explanation, next) = checkText(result)
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 2.dp)
             .clip(RoundedCornerShape(10.dp))

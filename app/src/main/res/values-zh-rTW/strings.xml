@@ -168,6 +168,8 @@
     <string name="frame_rate_fps">%1$d 影格/秒</string>
     <!-- About -->
     <string name="about">關於</string>
+    <string name="about_data_sharing">匿名統計與當機報告</string>
+    <string name="about_upload_logs">上傳紀錄</string>
     <string name="about_terms">使用者協議</string>
     <string name="about_privacy">隱私權政策</string>
     <string name="about_licenses">開放原始碼授權</string>
@@ -222,6 +224,7 @@
     <string name="diagnostics_clear">清除紀錄</string>
     <string name="netcheck_run">檢查網路</string>
     <string name="netcheck_running">正在檢查…</string>
+    <string name="netcheck_failed">網路檢查未能完成，請重試。</string>
     <string name="netcheck_heading">網路檢查</string>
     <string name="netcheck_intro">只讀取接收服務的狀態，不會重新啟動服務，也不會打斷正在進行的投放。只有手機或路由器才能確認的情況會顯示為「無法確認」。</string>
     <string name="netcheck_pass">正常</string>

@@ -414,8 +414,6 @@ class AirPlayViewModel(application: Application) : AndroidViewModel(application)
 
     fun navigateToSettings() = navigateTo("settings")
 
-    fun navigateToAbout() = navigateTo("about")
-
     fun navigateToHelp() = navigateTo("help")
 
     /** About → the new versions' release notes; Back returns to About. */

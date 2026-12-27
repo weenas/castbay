@@ -7,9 +7,9 @@ timeouts. Reports are local artifacts; this tool does not upload logs or diagnos
 ## Setup
 
     cd tools/test-framework
-    python3 -m venv .venv
+    python3.12 -m venv .venv
     source .venv/bin/activate
-    python -m pip install -r requirements.txt
+    python -m pip install --require-hashes -r requirements.txt
     cp devices.example.yaml devices.local.yaml
 
 Set the serial for each available alias to its ADB serial (USB or host:port). Keep

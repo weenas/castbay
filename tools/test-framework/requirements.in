@@ -1,0 +1,3 @@
+# Direct dependencies for the receiver test framework.
+PyYAML==6.0.5
+zeroconf==0.154.1

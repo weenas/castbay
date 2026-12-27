@@ -1,2 +1,12 @@
-PyYAML>=6.0,<7
-zeroconf>=0.132,<1
+# Hash-locked for Python 3.12 on GitHub Actions (Linux x86_64) and macOS (Apple Silicon).
+# Update the direct pins in requirements.in and refresh every wheel/sdist hash together.
+ifaddr==0.2.0 \
+    --hash=sha256:085e0305cfe6f16ab12d72e2024030f5d52674afad6911bb1eee207177b8a748
+pyyaml==6.0.5 \
+    --hash=sha256:16aa9de7f6e3f71936a4bd131b00fe968a35c5964ae7a2af6395c69686860426 \
+    --hash=sha256:33484b3c959ab405a3b120f664b0d8eb6aeae302b4e3fe3eab0e558d9eac7b5c \
+    --hash=sha256:0a4ff1cc504d5eb9d6b29df2b701379809d9a98a6d30c09a0ae135feb9b3b5f4
+zeroconf==0.154.1 \
+    --hash=sha256:ba24a4ea126d683c03fc55289cbd262f5af82ba0643940235ec7950b45b738ae \
+    --hash=sha256:570a2adcd83026135588c9bd327aed8a8345aad531f2d34e5c2c9d586d819a7d \
+    --hash=sha256:2fca3578ef75cbb4d623b35679849b7dfbb2ed956910153039354d297e1910b9

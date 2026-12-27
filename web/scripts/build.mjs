@@ -242,11 +242,12 @@ function renderTocPage(docTemplate, { lang, entries, top, content }) {
 function renderScreenshots(lang) {
   const zh = lang === 'zh';
   const shots = [
-    { name: 'home', en: 'The home screen: ready for a cast, with the name phones see and the network.', zh: '主界面：随时等待投屏，显示手机上看到的名称和网络。' },
+    { name: 'home', en: 'Home screen, ready for a cast. The IP address is an example.', zh: '主界面等待投屏，IP 地址为示例。' },
     { name: 'music', en: 'Music, with the blurred cover behind and lyrics in sync. (“Code Monkey” by Jonathan Coulton, CC BY-NC.)', zh: '音乐：模糊的封面背景和同步歌词。（歌曲：Jonathan Coulton《Code Monkey》，CC BY-NC 授权。）' },
-    { name: 'mirror', en: 'Screen mirroring in H.265, with the playback stats: the TV’s and the phone’s.', zh: '屏幕镜像（H.265），打开了播放统计：电视端和手机端的数据。' },
-    { name: 'pin', en: 'PIN pairing, as on an Apple TV: a new device enters it once.', zh: 'PIN 码配对，和 Apple TV 一样：新设备只需输入一次。' },
-    { name: 'settings', en: 'Settings on tabs, easy with a remote or a touch screen.', zh: '分页的设置，遥控器和触摸屏都好操作。' },
+    { name: 'mirror', en: 'Simulated AirPlay mirroring on a Sony BRAVIA. This debug-build capture uses CastBay’s built-in sender simulator.', zh: 'Sony BRAVIA 上的模拟 AirPlay 镜像。此截图来自调试版，发送端为 CastBay 内置模拟器。' },
+    { name: 'dlna', en: 'DLNA playback controls on a Sony BRAVIA, using a generated test clip.', zh: 'Sony BRAVIA 上的 DLNA 播放控制，播放的是生成的测试视频。' },
+    { name: 'miplay', en: 'MiPlay receiver enabled on a Sony BRAVIA in the debug build. Playback from a MiPlay sender has not been verified.', zh: 'Sony BRAVIA 调试版中已启用 MiPlay 接收；尚未验证 MiPlay 发送端实际播放。' },
+    { name: 'settings', en: 'General settings in English on a Sony BRAVIA.', zh: 'Sony BRAVIA 上的英文通用设置。' },
     { name: 'help', en: 'Help on the TV, for each way of casting.', zh: '电视上的帮助，每种投屏方式怎么用。' },
   ];
   return `<div class="shots">\n${shots

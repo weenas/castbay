@@ -1,6 +1,6 @@
 # CastBay
 
-> CastBay is a free, open-source AirPlay and DLNA receiver for Android TV, TV boxes, car displays and tablets (Android 6.0+). No account, no ads, no time limit, no third-party analytics. It does not support Google Cast (Chromecast) or Miracast.
+> CastBay is a free, open-source AirPlay, DLNA and Xiaomi MiPlay-compatible audio receiver for Android TV, TV boxes, car displays and tablets (Android 6.0+). No account, no ads, no time limit, no third-party analytics. It does not support Google Cast (Chromecast) or Miracast.
 
 - [Home](https://castbay.app/)
 - [Download](https://castbay.app/download)

@@ -1,8 +1,8 @@
 ---
 lang: zh
 page: index
-title: "映湾投屏：安卓电视、车机 AirPlay 投屏接收器，iPhone 投屏到大屏"
-description: "免费开源的安卓大屏投屏 App：把 iPhone、iPad、Mac 的屏幕镜像、音乐和视频通过 AirPlay 投到安卓电视、电视盒子、车机和平板，也支持哔哩哔哩、爱奇艺等 App 的 DLNA 投屏。无广告，无需账号。配合映湾电脑端，Windows 和 Linux 电脑也能投屏。"
+title: "映湾投屏：安卓电视、车机 AirPlay、DLNA 与 MiPlay 音频接收器"
+description: "免费开源的安卓大屏投屏 App：通过 AirPlay 接收 iPhone、iPad、Mac 的屏幕镜像、音乐和视频，支持各类 App 的 DLNA 投屏及小米 MiPlay 兼容音乐投放。无广告，无需帐号。映湾电脑端支持 Windows 和 Linux。"
 ---
 <main>
   <section class="hero">
@@ -12,7 +12,7 @@ description: "免费开源的安卓大屏投屏 App：把 iPhone、iPad、Mac �
         把 iPhone、Mac 和<wbr>电脑的画面和声音，<wbr>投到你的<wbr>安卓大屏上
       </h1>
       <p class="lead">
-        映湾投屏让安卓电视、车机和平板接收来自 iPhone、iPad、Mac 的 AirPlay 屏幕镜像、音乐和视频，也支持视频和音乐 App 自带的投屏按钮（DLNA）。配合<a href="/zh/download">映湾电脑端</a>，Windows 和 Linux 电脑也能把屏幕或指定窗口投过来。免费、开源、无广告。
+        映湾投屏让安卓电视、车机和平板接收来自 iPhone、iPad、Mac 的 AirPlay 屏幕镜像、音乐和视频，也支持视频和音乐 App 自带的投屏按钮（DLNA）及兼容小米 MiPlay 的音乐投放。配合<a href="/zh/download">映湾电脑端</a>，Windows 和 Linux 电脑也能把屏幕或指定窗口投过来。免费、开源、无广告。
       </p>
       <div class="actions">
         <a class="btn btn-primary" href={{APK_URL}}>
@@ -38,8 +38,9 @@ description: "免费开源的安卓大屏投屏 App：把 iPhone、iPad、Mac �
         <span class="chip">DLNA</span>
         <span class="chip">Windows 与 Linux</span>
         <span class="chip">H.265 · 4K</span>
-        <span class="chip">中英双语</span>
+        <span class="chip">电视端应用语言：English · 简体中文 · 繁體中文 · 日本語 · Türkçe</span>
       </div>
+      <p class="note">本官网支持英文和中文。</p>
     </div>
   </section>
 
@@ -71,6 +72,11 @@ description: "免费开源的安卓大屏投屏 App：把 iPhone、iPad、Mac �
           <p>哔哩哔哩、爱奇艺、网易云音乐、QQ 音乐等 App 的投屏按钮都能直接投到映湾投屏，iPhone 和 Android 手机都可以用。</p>
         </article>
         <article class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+          <h3>MiPlay 音频</h3>
+          <p>支持兼容小米 MiPlay 的手机投放音乐，并在共享播放器中显示封面、进度和遥控器控制；歌词可选。请查看更新日志，确认你下载的 APK 是否已包含此功能。</p>
+        </article>
+        <article class="card">
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="5"/><circle cx="12" cy="8" r="2"/><path d="M12 14v3"/></svg></div>
           <h3>遥控器和触摸屏都好用</h3>
           <p>播放时按遥控器的下键，或在触摸屏上点一下，打开快捷菜单：画面比例、播放统计（屏幕镜像时还有手机端的帧率和网络状况）、音轨字幕，视频还能暂停和快进快退。方向盘上的媒体键可以切歌、暂停。连按两次返回结束投屏。</p>
@@ -90,7 +96,7 @@ description: "免费开源的安卓大屏投屏 App：把 iPhone、iPad、Mac �
     <div class="wrap">
       <div class="section-head">
         <h2>在电视上的样子</h2>
-        <p>在索尼电视上的实际截图。</p>
+        <p>Sony BRAVIA 截图；模拟镜像和生成的 DLNA 测试视频均已标注。</p>
       </div>
       {{SCREENSHOTS}}
     </div>
@@ -123,8 +129,8 @@ description: "免费开源的安卓大屏投屏 App：把 iPhone、iPad、Mac �
   <section class="alt">
     <div class="wrap">
       <div class="section-head">
-        <h2>两种投屏方式</h2>
-        <p>同一个 App 往往两种都支持，按需选择。</p>
+        <h2>三种投放方式</h2>
+        <p>使用 AirPlay、App 投屏按钮，或通过 MiPlay 投放音乐。</p>
       </div>
       <div class="ways">
         <div class="card">
@@ -141,6 +147,14 @@ description: "免费开源的安卓大屏投屏 App：把 iPhone、iPad、Mac �
             <li>入口：视频或音乐 App 里自带的"投屏"按钮</li>
             <li>电视直接播放，手机可以锁屏或离开</li>
             <li>iPhone 和 Android 手机都能用</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>MiPlay<span class="tag">音乐</span></h3>
+          <ul>
+            <li>使用支持 MiPlay 的小米手机投放音乐</li>
+            <li>共享播放器显示封面和播放进度</li>
+            <li>可选同步歌词和播放控制</li>
           </ul>
         </div>
       </div>

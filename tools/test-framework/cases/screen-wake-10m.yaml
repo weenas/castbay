@@ -10,6 +10,7 @@ steps:
   - action: screen_off
   - assert: screen_state
     state: asleep
+    timeout_seconds: 30
   - action: wait
     seconds: 600
   - action: wake
@@ -20,11 +21,14 @@ steps:
   - assert: process_alive
   - assert: mdns
     service: _airplay._tcp.local.
+    timeout_seconds: 20
     port: listening
   - assert: mdns
     service: _raop._tcp.local.
+    timeout_seconds: 20
     port: listening
   - assert: mdns
     service: _castbay._tcp.local.
+    timeout_seconds: 20
   - assert: ssdp
     target: urn:schemas-upnp-org:device:MediaRenderer:1

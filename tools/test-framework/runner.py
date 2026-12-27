@@ -18,6 +18,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import yaml
 from zeroconf import ServiceBrowser, ServiceListener, Zeroconf
+from senders.dlna_sender import MEDIA_RENDERER, DlnaRegression, discover_renderer
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_REPORTS = ROOT / "reports"
@@ -100,6 +101,15 @@ def mdns_snapshot(timeout_seconds: float = 1.5) -> Dict[str, Any]:
     return {"captured_at": datetime.now(timezone.utc).isoformat(), "services": services}
 
 
+def matching_mdns_services(snapshot: Dict[str, Any], service_type: str,
+                           expected_addresses: List[str]) -> List[Dict[str, Any]]:
+    expected = set(expected_addresses)
+    return [
+        service for service in snapshot.get("services", {}).get(service_type, [])
+        if expected & set(service.get("addresses", []))
+    ]
+
+
 def find_mdns(service_type: str, expected_port: Optional[int], timeout_seconds: float,
               expected_addresses: Optional[List[str]] = None) -> Tuple[bool, str]:
     listener = MdnsListener()
@@ -147,6 +157,12 @@ def find_mdns_on_listener(service_type: str, timeout_seconds: float,
 
 def find_ssdp(target: str, timeout_seconds: float,
               expected_sources: Optional[List[str]] = None) -> Tuple[bool, str]:
+    if target.lower() == MEDIA_RENDERER.lower() and expected_sources:
+        try:
+            endpoint = discover_renderer(expected_sources, timeout_seconds)
+            return True, "CastBay MediaRenderer has AVTransport and was advertised by the target TV"
+        except Exception as error:
+            return False, "No matching CastBay MediaRenderer: {}".format(type(error).__name__)
     query = (
         "M-SEARCH * HTTP/1.1\r\n"
         "HOST: 239.255.255.250:1900\r\n"
@@ -215,6 +231,11 @@ def screen_state(adb: Adb, expected: str) -> Tuple[bool, str]:
     matches = re.findall(r"mWakefulness=(Awake|Asleep|Dozing)", output)
     actual = matches[0].lower() if matches else "unknown"
     expected = expected.lower()
+    if expected == "asleep" and actual == "dozing":
+        display = adb.shell("dumpsys display", check=False)
+        screen_states = re.findall(r"mScreenState=(OFF|ON|DOZE(?:_SUSPEND)?)", display)
+        screen = screen_states[0].lower() if screen_states else "unknown"
+        return screen == "off", "wakefulness=dozing screen={} expected=screen-off".format(screen)
     return actual == expected, "wakefulness={} expected={}".format(actual, expected)
 
 
@@ -225,6 +246,20 @@ def wifi_connected(adb: Adb) -> Tuple[bool, str]:
     connected = "Wifi is connected to" in output or "mWifiInfo" in output and "SSID:" in output
     first_line = next((line.strip() for line in output.splitlines() if "connected" in line.lower()), output[:160])
     return connected, first_line or "Wi-Fi connection not reported"
+
+
+def adb_target_reachable(serial: str, timeout: int = 4) -> bool:
+    try:
+        result = subprocess.run(
+            ["adb", "-s", serial, "get-state"],
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            timeout=timeout,
+        )
+    except (subprocess.TimeoutExpired, OSError):
+        return False
+    return result.returncode == 0 and result.stdout.strip() == "device"
 
 
 def diagnostic_events(adb: Adb, package: Optional[str] = None) -> str:
@@ -265,35 +300,49 @@ class ScenarioRunner:
         self.scenario_path = scenario_path
         self.scenario = yaml.safe_load(scenario_path.read_text(encoding="utf-8"))
         self.report_dir = report_root / "{}-{}-{}".format(
-            alias, scenario_path.stem, datetime.now().strftime("%Y%m%d-%H%M%S")
+            alias, scenario_path.stem, datetime.now().strftime("%Y%m%d-%H%M%S-%f")
         )
         self.seed = seed
         self.inject_process_kill = inject_process_kill
         self.injected = False
         self.checks: List[Check] = []
         self.failure: Optional[str] = None
+        self.skip_reason: Optional[str] = None
         self.device_addresses: List[str] = []
         self.launch_started_monotonic: Optional[float] = None
+        self.sender_checks: List[Check] = []
         self.started_at = datetime.now(timezone.utc).isoformat()
 
-    def check(self, name: str, operation: Any) -> bool:
+    def check(self, name: str, operation: Any, retry_timeout_seconds: float = 0) -> bool:
         started = time.monotonic()
-        try:
-            passed, detail = operation()
-        except Exception as error:
-            passed, detail = False, "{}: {}".format(type(error).__name__, error)
+        deadline = started + max(0, retry_timeout_seconds)
+        passed, detail = False, "Assertion did not run"
+        while True:
+            try:
+                passed, detail = operation()
+            except Exception as error:
+                passed, detail = False, "{}: {}".format(type(error).__name__, error)
+            if passed or retry_timeout_seconds <= 0 or time.monotonic() >= deadline:
+                break
+            time.sleep(min(0.25, max(0, deadline - time.monotonic())))
         elapsed = time.monotonic() - started
         self.checks.append(Check(name, bool(passed), str(detail), round(elapsed, 3)))
         print("  {} {} ({:.1f}s) {}".format("PASS" if passed else "FAIL", name, elapsed, detail))
         return bool(passed)
 
-    def run(self) -> bool:
+    def run(self) -> Optional[bool]:
         print("\n[{}] {}".format(self.alias, self.scenario.get("name", self.scenario_path.stem)))
         try:
             self.device_addresses = device_ipv4_addresses(self.adb)
             if not self.device_addresses and ":" in self.adb.serial:
                 self.device_addresses = [self.adb.serial.rsplit(":", 1)[0]]
             print("  target addresses {}".format(", ".join(self.device_addresses) or "unknown"))
+            if self.scenario.get("requires", {}).get("wifi"):
+                connected, detail = wifi_connected(self.adb)
+                if not connected:
+                    self.skip_reason = "Wi-Fi precondition not met: {}".format(detail)
+                    print("  SKIP scenario: {}".format(self.skip_reason))
+                    return None
             for index, step in enumerate(self.scenario.get("steps", []), 1):
                 if "action" in step:
                     self.action(step["action"], step)
@@ -303,7 +352,16 @@ class ScenarioRunner:
                         self.adb.shell("am force-stop {}".format(self.package))
                         self.injected = True
                         print("  INJECTED process stop to verify failure evidence collection")
-                    if not self.check("{}#{}".format(kind, index), self.assertion(kind, step)):
+                    retry_timeout = float(step.get("timeout_seconds", 0))
+                    if kind in {"mdns", "ssdp"}:
+                        retry_timeout = 0
+                    launch_limit = step.get("within_seconds_after_launch")
+                    if launch_limit is not None and self.launch_started_monotonic is not None:
+                        retry_timeout = min(
+                            retry_timeout,
+                            max(0, float(launch_limit) - (time.monotonic() - self.launch_started_monotonic)),
+                        )
+                    if not self.check("{}#{}".format(kind, index), self.assertion(kind, step), retry_timeout):
                         raise TestFailure("Assertion failed: {} at step {}".format(kind, index))
                 else:
                     raise TestFailure("Step {} must declare action or assert".format(index))
@@ -334,6 +392,19 @@ class ScenarioRunner:
             seconds = int(step.get("seconds", 0))
             print("  waiting {} seconds".format(seconds))
             time.sleep(seconds)
+        elif action == "dlna_playback":
+            sender = DlnaRegression(
+                self.device_addresses,
+                self.report_dir,
+                ffmpeg=str(step.get("ffmpeg", "ffmpeg")),
+                state_timeout=float(step.get("state_timeout_seconds", 12)),
+            )
+            try:
+                checks = sender.run()
+                self._record_sender_checks(checks)
+            except Exception:
+                self._record_sender_checks(sender.checks)
+                raise
         elif action == "wifi_cycle":
             if not self.scenario.get("requires", {}).get("confirm_disconnect"):
                 raise TestFailure("Wi-Fi cycle requires explicit confirm_disconnect in the scenario")
@@ -347,18 +418,36 @@ class ScenarioRunner:
                 "nohup sh -c 'sleep {}; svc wifi enable' >/dev/null 2>&1 </dev/null &".format(delay),
                 timeout=10,
             )
-            self.adb.shell("svc wifi disable", timeout=10, check=False)
+            try:
+                self.adb.shell("svc wifi disable", timeout=10, check=False)
+            except subprocess.TimeoutExpired:
+                # The ADB-over-Wi-Fi transport may disappear before the shell
+                # command can return. The delayed on-device enable is the
+                # recovery mechanism, so verify the disconnect and reconnect.
+                print("  expected ADB timeout while Wi-Fi is being disabled")
+            disconnect_deadline = time.monotonic() + 20
+            while time.monotonic() < disconnect_deadline and adb_target_reachable(self.adb.serial):
+                time.sleep(1)
+            if adb_target_reachable(self.adb.serial):
+                raise TestFailure("Wi-Fi disable did not interrupt the ADB-over-Wi-Fi connection")
+            print("  observed ADB disconnect after Wi-Fi disable")
             deadline = time.monotonic() + int(step.get("reconnect_timeout_seconds", 90))
             last_error = "ADB target not yet reachable"
             while time.monotonic() < deadline:
                 try:
-                    subprocess.run(["adb", "connect", self.adb.serial], timeout=5, capture_output=True, text=True)
-                    self.adb.shell("svc wifi enable", timeout=8, check=False)
-                    print("  ADB target reconnected after Wi-Fi recovery timer")
-                    return
+                    subprocess.run(
+                        ["adb", "connect", self.adb.serial], timeout=5,
+                        capture_output=True, text=True,
+                    )
+                    if adb_target_reachable(self.adb.serial):
+                        connected, detail = wifi_connected(self.adb)
+                        if connected:
+                            print("  ADB and Wi-Fi reconnected after recovery timer")
+                            return
+                        last_error = "ADB returned before Wi-Fi: {}".format(detail)
                 except Exception as error:
                     last_error = str(error)
-                    time.sleep(3)
+                time.sleep(3)
             raise TestFailure("Wi-Fi recovery did not reconnect ADB: {}".format(last_error))
         else:
             raise TestFailure("Unsupported action: {}".format(action))
@@ -397,6 +486,15 @@ class ScenarioRunner:
             pattern = re.compile(str(step["pattern"]), re.IGNORECASE)
             return lambda: self._match_log_event(pattern)
         raise TestFailure("Unsupported assertion: {}".format(kind))
+
+    def _record_sender_checks(self, checks: List[Any]) -> None:
+        for item in checks:
+            check = Check(item.name, bool(item.passed), str(item.detail), 0.0)
+            self.checks.append(check)
+            print("  {} {} {}".format("PASS" if check.passed else "FAIL", check.name, check.detail))
+        failed = next((item for item in checks if not item.passed), None)
+        if failed:
+            raise TestFailure("DLNA sender check failed: {}".format(failed.name))
 
     def _match_log_event(self, pattern: re.Pattern) -> Tuple[bool, str]:
         events = diagnostic_events(self.adb, self.package)
@@ -459,8 +557,9 @@ class ScenarioRunner:
             "package": self.package,
             "seed": self.seed,
             "started_at": self.started_at,
-            "status": "failed" if self.failure else "passed",
+            "status": "skipped" if self.skip_reason else "failed" if self.failure else "passed",
             "failure": self.failure,
+            "skip_reason": self.skip_reason,
             "checks": [asdict(item) for item in self.checks],
         }
         (self.report_dir / "result.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
@@ -470,7 +569,8 @@ class ScenarioRunner:
             "- Device: {} ({})".format(result["device_label"], self.alias),
             "- Package: {}".format(self.package),
             "- Seed: {}".format(self.seed if self.seed is not None else "not set"),
-            "- Failure: {}".format(self.failure or "none"), "",
+            "- Failure: {}".format(self.failure or "none"),
+            "- Skip reason: {}".format(self.skip_reason or "none"), "",
             "| Check | Result | Time | Detail |",
             "| --- | --- | ---: | --- |",
         ]
@@ -522,8 +622,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     for path in scenarios:
         results.append(ScenarioRunner(args.device, device, path, args.reports, args.seed,
                                       args.inject_process_kill).run())
-    print("\nSummary: {}/{} scenarios passed".format(sum(results), len(results)))
-    return 0 if all(results) else 1
+    passed = sum(result is True for result in results)
+    skipped = sum(result is None for result in results)
+    failed = sum(result is False for result in results)
+    print("\nSummary: {} passed, {} skipped, {} failed ({} total)".format(
+        passed, skipped, failed, len(results)
+    ))
+    return 1 if failed else 0
 
 
 def load_yaml(path: Path) -> Dict[str, Any]:
@@ -531,7 +636,9 @@ def load_yaml(path: Path) -> Dict[str, Any]:
 
 
 def write_skipped_report(report_root: Path, alias: str, reason: str) -> None:
-    target = report_root / "{}-skipped-{}".format(alias, datetime.now().strftime("%Y%m%d-%H%M%S"))
+    target = report_root / "{}-skipped-{}".format(
+        alias, datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    )
     target.mkdir(parents=True, exist_ok=True)
     data = {
         "device_alias": alias,

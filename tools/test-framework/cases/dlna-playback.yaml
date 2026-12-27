@@ -1,0 +1,12 @@
+name: DLNA synthetic media and transport controls
+requires:
+  ffmpeg: true
+steps:
+  - action: launch
+  - assert: process_alive
+    timeout_seconds: 10
+  - assert: ssdp
+    target: urn:schemas-upnp-org:device:MediaRenderer:1
+    timeout_seconds: 10
+  - action: dlna_playback
+    state_timeout_seconds: 12

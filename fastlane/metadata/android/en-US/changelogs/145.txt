@@ -1,0 +1,3 @@
+• Added Xiaomi MiPlay music support
+• Improved discovery diagnostics and DLNA playback stability
+• Added Turkish, thanks to rsmbyrktr

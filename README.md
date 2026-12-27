@@ -33,13 +33,16 @@ The F-Droid build is reviewed before publication and may lag behind the GitHub r
 
 CastBay turns an Android TV, TV box, car display or tablet into a receiver for iPhone, iPad and Mac: AirPlay screen mirroring, music and video, plus the cast button in video and music apps (DLNA). **CastBay for PC** casts a Windows or Linux computer's screen or a window to it too ([download](https://castbay.app/download) · [guide](https://castbay.app/desktop-guide) · [source](desktop/)). Free, open source, no ads.
 
-<p align="center"><img src="fastlane/metadata/android/en-US/images/tvScreenshots/1.png" alt="CastBay home screen" width="100%"></p>
+![CastBay home screen](fastlane/metadata/android/en-US/images/tvScreenshots/1.png)
+
 <p align="center"><em>The home screen shows the receiver name and network.</em></p>
 
-<p align="center"><img src="fastlane/metadata/android/en-US/images/tvScreenshots/2.png" alt="CastBay playing a DLNA video" width="100%"></p>
-<p align="center"><em>DLNA video playback with the quick controls open.</em></p>
+![CastBay playback quick controls](fastlane/metadata/android/en-US/images/tvScreenshots/2.png)
 
-<p align="center"><img src="fastlane/metadata/android/en-US/images/tvScreenshots/3.png" alt="CastBay connection settings" width="100%"></p>
+<p align="center"><em>Playback with the quick controls open.</em></p>
+
+![CastBay connection settings](fastlane/metadata/android/en-US/images/tvScreenshots/3.png)
+
 <p align="center"><em>Connection settings for the receiver and casting verification.</em></p>
 
 ## Features
@@ -51,7 +54,7 @@ CastBay turns an Android TV, TV box, car display or tablet into a receiver for i
 - **Audio casting via miconnect**: clean-room audio receiver compatible with Xiaomi MiPlay music casting, integrated into the shared music player (cover art, progress, synced lyrics, and remote playback controls) under the same single-source admission policy.
 - **Remote or touch screen**: a quick menu while playing (picture fit, playback stats, audio/subtitles, pause and skip for videos), opened with Down on a remote or a tap on a touch screen; media keys (a steering wheel's too) pause and change tracks; Back twice to stop, Home keeps playing. For mirroring, the stats include the phone's own report: frames sent and dropped, round trip, packet loss and bandwidth.
 - **Private**: choose who can cast (anyone, devices allowed on the TV, a PIN shown on the TV the first time as on an Apple TV, or a password), allow or block each device, refuse or allow a second device; no CastBay account, payment or subscription. Anonymous usage statistics and automatic error reports are off by default; automatic update checks are on by default and send the app version.
-- **Languages**: English, 简体中文 and 繁體中文 (CastBay for PC: English and 简体中文). Missing a language? Translate it on [Hosted Weblate](https://hosted.weblate.org/engage/castbay/): a language joins the app's language list once it is mostly done. A string not translated yet shows in English.
+- **Languages**: English, 简体中文, 繁體中文, 日本語 and Türkçe (CastBay for PC: English and 简体中文). Missing a language? Translate it on [Hosted Weblate](https://hosted.weblate.org/engage/castbay/): a language joins the app's language list once it is mostly done. A string not translated yet shows in English.
 
 ## Requirements
 
@@ -72,7 +75,7 @@ AirPlay and DLNA video are fetched by the TV itself (as on an Apple TV), so the 
 - **Audio Output**: AudioTrack; AirPlay music is played at each frame's NTP time, mirroring audio as it arrives
 - **Video casting**: Media3/ExoPlayer for AirPlay (HLS) and DLNA video and music
 - **DLNA**: an in-app UPnP media renderer (SSDP, AVTransport/RenderingControl, GENA events)
-- **mDNS Discovery**: Android NsdManager, publishing the TXT records UxPlay builds
+- **mDNS Discovery**: Android NsdManager publishes the service records; an asynchronous self-check falls back to the built-in responder if the AirPlay services cannot be discovered.
 
 ## Building from Source
 
@@ -147,7 +150,7 @@ castbay/
 ├── third_party/            # Pinned UxPlay, libplist, ALAC and OpenSSL submodules
 ├── tools/                  # sim (drive the debug app over adb), link-send (test CastBay Link sender),
 │                           # device-stats.mjs (usage stats per model), build-openssl.sh, ci/
-├── web/                    # castbay.app (Astro), built and published by Cloudflare
+├── web/                    # castbay.app (static HTML), built and published by Cloudflare
 ├── fastlane/               # F-Droid store texts and changelogs
 ├── docs/                   # Design notes and store recipes
 ├── branding/               # Logo and wordmark masters (SVG and PNG)
@@ -156,23 +159,24 @@ castbay/
 
 ### Website
 
-The website is built with [Astro](https://astro.build) from `web/` (Node 22.12 or later):
+The website uses static HTML, native JavaScript and a small Node.js build script in `web/`:
 
-- `web/src/pages/`: the pages. The user guide, How it works and the privacy policy are Markdown (`guide.md`, `tech.md`, `privacy.md`, and the same under `zh/`); the home pages are `index.astro`.
-- `web/src/layouts/`: the `<head>`, header, navigation and footer every page shares (`Page.astro`), and the layout of the Markdown pages (`Doc.astro`).
-- `web/src/i18n.ts`: the words the shared parts use in each language.
+- `web/src/pages/`: English and Chinese HTML and Markdown pages.
+- `web/templates/page.html` and `doc.html`: shared page and document templates, including navigation and footer.
+- `web/src/i18n.mjs`: shared text for each website language.
+- `web/scripts/build.mjs`: generates the static site and sitemap in `dist/`.
 - `web/src/content/releases/<en|zh>/<version>.md`: the release notes, shown on the changelog pages, used as the GitHub release notes, and, as plain text, in the app (About → What's New, from the latest ten versions in `latest.json`): keep each bullet one self-contained point. Add both before tagging a release (`vX.Y.Z`); the release workflow refuses a full release without them. Add the same points, shorter (500 characters at most), as `fastlane/metadata/android/<en-US|zh-CN>/changelogs/<versionCode>.txt`, which F-Droid shows. The changelog also lists each APK's SHA-256, fetched from GitHub when the site is built; with a Cloudflare deploy hook URL in the `CLOUDFLARE_DEPLOY_HOOK` secret, the release workflow rebuilds the site so a new release's appears at once. Each release also carries `CastBay-<version>-mapping.txt`, R8's name map: `retrace` (Android SDK command-line tools) turns a release build's obfuscated crash stack trace back into source names with it.
 - `web/public/`: styles, images, scripts, and `robots.txt`, published as they are.
 
 ```bash
 cd web
 npm install        # once
-npm run dev        # preview at http://localhost:4321, updating as you edit
 npm run build      # build into dist/, as Cloudflare does
+python3 -m http.server 4321 --directory dist  # preview at http://localhost:4321
 npm test           # the Worker's checks of /api/stats, as CI runs them
 ```
 
-Cloudflare builds and publishes the site from `web/` whenever `main` changes (`web/wrangler.jsonc`); CI checks that it builds. A new page also goes in `PAGES` (`web/src/i18n.ts`), which the sitemap (`web/src/pages/sitemap.xml.ts`) lists.
+Cloudflare builds and publishes the site from `web/` whenever `main` changes (`web/wrangler.jsonc`); CI checks that it builds. A new page also goes in `PAGES` (`web/src/i18n.mjs`), and the build script uses it to generate the sitemap.
 
 `web/worker/index.js` answers `/api/*`: problem reports (R2 bucket `castbay-reports`) and opt-in usage statistics (D1 database `castbay-stats`). For the maintainer, behind Cloudflare Access (an email login):
 

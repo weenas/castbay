@@ -32,13 +32,16 @@ F-Droid 版本经审核后发布，版本可能落后于 GitHub 版。该版本�
 
 映湾投屏可以把 Android TV、电视盒子、车载屏幕或平板变成接收端，让 iPhone、iPad 和 Mac 投屏、播放音乐和视频，也能接收视频及音乐 App 内置的投屏按钮（DLNA）。**映湾电脑端**还可以把 Windows 或 Linux 电脑的屏幕或窗口投到电视上（[下载](https://castbay.weenas.com/zh/download) · [使用指南](https://castbay.weenas.com/zh/desktop-guide) · [源码](desktop/)）。免费、开源、无广告。
 
-<p align="center"><img src="fastlane/metadata/android/zh-CN/images/tvScreenshots/1.png" alt="映湾投屏主界面" width="100%"></p>
+![映湾投屏主界面](fastlane/metadata/android/zh-CN/images/tvScreenshots/1.png)
+
 <p align="center"><em>主界面显示接收器名称和网络。</em></p>
 
-<p align="center"><img src="fastlane/metadata/android/zh-CN/images/tvScreenshots/2.png" alt="映湾投屏播放 DLNA 视频" width="100%"></p>
-<p align="center"><em>DLNA 视频播放时打开快捷控制。</em></p>
+![映湾投屏播放快捷控制](fastlane/metadata/android/zh-CN/images/tvScreenshots/2.png)
 
-<p align="center"><img src="fastlane/metadata/android/zh-CN/images/tvScreenshots/3.png" alt="映湾投屏连接设置" width="100%"></p>
+<p align="center"><em>播放时打开快捷控制。</em></p>
+
+![映湾投屏连接设置](fastlane/metadata/android/zh-CN/images/tvScreenshots/3.png)
+
 <p align="center"><em>连接设置中的投屏功能与验证选项。</em></p>
 
 ## 功能
@@ -50,7 +53,7 @@ F-Droid 版本经审核后发布，版本可能落后于 GitHub 版。该版本�
 - **兼容 MiPlay 音频接收（基于 miconnect）**：通过独立 clean-room 音频接收库接收兼容小米妙播协议的音乐投放，接入共享音乐播放器（支持封面、进度、同步歌词与遥控器控制），并遵循统一的单一投屏源仲裁策略。
 - **遥控器或触摸屏操作**：播放时按遥控器下键或触摸屏幕打开快捷菜单，可调整画面比例、查看播放统计、选择音轨和字幕、暂停或快进视频。媒体按键（例如方向盘上的按键）可暂停和切换曲目；连按两次返回键可结束投放，按 Home 可让播放继续。
 - **注重隐私**：可选择允许任何设备、仅允许电视上已授权的设备、首次输入电视显示的 PIN 码或输入密码；也可单独允许或屏蔽设备，以及决定是否接受另一台设备接管。无需帐号、付款或订阅。匿名使用统计和自动错误报告默认关闭；自动检查更新默认开启，会发送应用版本。
-- **多语言**：应用支持英语、简体中文和繁体中文；映湾电脑端支持英语和简体中文。欢迎在 [Hosted Weblate](https://hosted.weblate.org/engage/castbay/) 参与翻译。新语言达到较完整的翻译进度后会加入应用的语言列表；尚未翻译的文本会显示为英语。
+- **多语言**：应用支持英语、简体中文、繁体中文、日语和土耳其语；映湾电脑端支持英语和简体中文。欢迎在 [Hosted Weblate](https://hosted.weblate.org/engage/castbay/) 参与翻译。新语言达到较完整的翻译进度后会加入应用的语言列表；尚未翻译的文本会显示为英语。
 
 ## 系统要求与兼容性
 
@@ -71,7 +74,7 @@ AirPlay 和 DLNA 视频由电视直接从网络获取（类似 Apple TV），因
 - **音频输出**：使用 AudioTrack；AirPlay 音乐按每个音频帧的 NTP 时间播放，镜像音频则在收到后播放。
 - **视频播放**：通过 Media3/ExoPlayer 播放 AirPlay（HLS）视频、DLNA 视频和音乐。
 - **DLNA**：应用内置 UPnP 媒体渲染器，包含 SSDP、AVTransport/RenderingControl 和 GENA 事件。
-- **mDNS 发现**：使用 Android NsdManager 发布 UxPlay 生成的 TXT 记录。
+- **mDNS 发现**：使用 Android NsdManager 发布服务记录；异步自检发现 AirPlay 服务不可见时，回退到内置 responder。
 
 ## 从源码构建
 
@@ -139,7 +142,7 @@ castbay/
 ├── desktop/                # 映湾电脑端（Rust；Windows 和 Linux）
 ├── third_party/            # 固定版本的 UxPlay、libplist、ALAC 和 OpenSSL 子模块
 ├── tools/                  # sim、link-send、device-stats.mjs、build-openssl.sh、ci 等工具
-├── web/                    # Astro 官网 castbay.weenas.com，由 Cloudflare 构建和发布
+├── web/                    # 静态 HTML 官网，由 Cloudflare 构建和发布
 ├── fastlane/               # F-Droid 商店文案和更新日志
 ├── docs/                   # 设计文档和商店发布说明
 ├── branding/               # Logo 和字标源文件（SVG 和 PNG）
@@ -149,23 +152,24 @@ castbay/
 
 ## 官网
 
-网站由 `web/` 下的 [Astro](https://astro.build) 构建，需要 Node.js 22.12 或更新版本。
+网站使用静态 HTML、原生 JavaScript 和 `web/` 下的轻量 Node.js 构建脚本。
 
-- `web/src/pages/`：页面。用户指南、工作原理和隐私政策使用 Markdown（`guide.md`、`tech.md`、`privacy.md`，以及 `zh/` 下的对应页面）；首页使用 `index.astro`。
-- `web/src/layouts/`：所有页面共用的 `<head>`、页眉、导航和页脚（`Page.astro`），以及 Markdown 页面布局（`Doc.astro`）。
-- `web/src/i18n.ts`：共享页面组件使用的各语言文本。
+- `web/src/pages/`：中英文 HTML 和 Markdown 页面。
+- `web/templates/page.html` 和 `doc.html`：共用的页面和文档模板，包含导航与页脚。
+- `web/src/i18n.mjs`：网站各语言共用文本。
+- `web/scripts/build.mjs`：生成 `dist/` 静态网站和站点地图。
 - `web/src/content/releases/<en|zh>/<version>.md`：更新日志页面、GitHub Release 文案和应用内「关于 → 更新内容」共用的内容。发布版本前先为中英文各添加一份，再打 `vX.Y.Z` 标签；没有更新日志时发布工作流会失败。还需在 `fastlane/metadata/android/<en-US|zh-CN>/changelogs/<versionCode>.txt` 添加相同要点的精简版（最多 500 字符），供 F-Droid 显示。网站会从 GitHub 获取每个 APK 的 SHA-256；设置 `CLOUDFLARE_DEPLOY_HOOK` Secret 后，发布工作流会触发网站重新构建。每个 Release 还附有 `CastBay-<version>-mapping.txt`（R8 名称映射文件），可用 Android SDK 命令行工具 `retrace` 还原正式版混淆堆栈。
 - `web/public/`：直接发布的网站样式、图片、脚本和 `robots.txt`。
 
 ```bash
 cd web
 npm install        # 首次安装依赖
-npm run dev        # 本地预览：http://localhost:4321，修改后自动更新
 npm run build      # 构建到 dist/，与 Cloudflare 的构建方式相同
+python3 -m http.server 4321 --directory dist  # 本地预览：http://localhost:4321
 npm test           # 运行 CI 中对 Worker /api/stats 的检查
 ```
 
-`main` 分支更新后，Cloudflare 会依据 `web/wrangler.jsonc` 构建和发布网站；CI 同时检查构建。新增页面时，还要在 `web/src/i18n.ts` 的 `PAGES` 中登记，站点地图由 `web/src/pages/sitemap.xml.ts` 生成。
+`main` 分支更新后，Cloudflare 会依据 `web/wrangler.jsonc` 构建和发布网站；CI 同时检查构建。新增页面时，还需在 `web/src/i18n.mjs` 的 `PAGES` 中登记；构建脚本生成站点地图。
 
 `web/worker/index.js` 处理 `/api/*`：错误报告存放在 R2（`castbay-reports`），用户选择加入的使用统计存放在 D1（`castbay-stats`）。维护者可通过 Cloudflare Access（邮箱登录）访问：
 

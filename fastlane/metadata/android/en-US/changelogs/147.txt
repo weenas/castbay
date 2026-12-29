@@ -1,0 +1,2 @@
+• Fixed AirPlay receiver disappearing after long background sessions with periodic announcement self-checks and automatic re-registration (#537)
+• Shortened waiting screen labels across all 5 languages and renamed the takeover setting to "Takeover" (Refuse by default)

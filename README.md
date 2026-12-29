@@ -164,6 +164,12 @@ castbay/
 
 Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). To translate the app into your language, use [Hosted Weblate](https://hosted.weblate.org/engage/castbay/). Questions, ideas and device reports: start with the [community welcome discussion](https://github.com/weenas/castbay/discussions/205) or browse [all Discussions](https://github.com/weenas/castbay/discussions); security issues are reported privately ([SECURITY.md](SECURITY.md)). Everyone is expected to follow the [code of conduct](CODE_OF_CONDUCT.md).
 
+## Contributors
+
+<a href="https://github.com/weenas/castbay/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=weenas/castbay" alt="CastBay Contributors" />
+</a>
+
 ## Community & Support
 
 - **Website**: [castbay.app](https://castbay.app)

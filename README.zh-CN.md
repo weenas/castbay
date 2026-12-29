@@ -157,6 +157,12 @@ castbay/
 
 欢迎贡献，请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。欢迎通过 [Hosted Weblate](https://hosted.weblate.org/engage/castbay/) 参与翻译。问题反馈、功能建议和设备测试报告可以从[社区欢迎帖](https://github.com/weenas/castbay/discussions/205)开始，也可以浏览[全部讨论](https://github.com/weenas/castbay/discussions)。安全问题请按照 [SECURITY.md](SECURITY.md) 私下报告。所有参与者均应遵守[行为准则](CODE_OF_CONDUCT.md)。
 
+## 贡献者
+
+<a href="https://github.com/weenas/castbay/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=weenas/castbay" alt="CastBay 贡献者" />
+</a>
+
 ## 社区与支持
 
 - **官网**：[castbay.app](https://castbay.app)

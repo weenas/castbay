@@ -42,9 +42,11 @@
 :root[data-theme="light"] .brand .wm-light { display: block; }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--weenas-header-height, 72px); }
+[id] { scroll-margin-top: var(--weenas-header-height, 72px); }
 body {
   margin: 0;
+  padding-top: var(--weenas-header-height, 72px);
   background: var(--bg);
   color: var(--text);
   font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
@@ -58,15 +60,21 @@ img { max-width: 100%; display: block; }
 
 /* Header */
 .top {
-  position: sticky; top: 0; z-index: 10;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 40;
   background: var(--header-bg);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
+  transition: transform 250ms ease;
 }
-.top .wrap { display: flex; align-items: center; gap: 28px; height: 84px; }
-/* A single-language wordmark; its fonts aren't on every system. */
-.brand { display: flex; align-items: center; flex: none; }
-.brand img { width: 250px; height: 60px; max-width: none; aspect-ratio: 250 / 60; }
+.top[data-hidden] { transform: translateY(-100%); }
+@media (prefers-reduced-motion: reduce) { .top { transition: none; } }
+.top .wrap { display: flex; align-items: center; gap: 28px; min-height: 72px; }
+.brand {
+  display: inline-flex; align-items: center; gap: 12px; flex: none;
+  color: var(--text); font-size: 24px; font-weight: 600; line-height: 1.25; white-space: nowrap;
+}
+.brand:hover { text-decoration: none; }
+.brand .brand-logo { width: auto; height: 36px; flex: none; }
 .nav { display: flex; gap: 22px; margin-left: auto; }
 .nav a { color: var(--text-2); font-size: 15px; white-space: nowrap; }
 .nav a:hover { color: var(--text); text-decoration: none; }
@@ -321,8 +329,9 @@ footer .links a.social-link { display: inline-flex; align-items: center; gap: 5p
 
 @media (max-width: 720px) {
   .top:not(.menu-open) .nav { display: none; }
-  .top .wrap { gap: 12px; height: 72px; }
-  .brand img { width: 200px; height: 48px; } /* leaves room for the language button on phones */
+  .top .wrap { gap: 12px; min-height: 64px; }
+  .brand { font-size: 20px; }
+  .brand .brand-logo { height: 32px; }
   .theme { margin-left: auto; }
   .hero .wrap { padding-top: 72px; padding-bottom: 96px; }
   .hero::after { background: linear-gradient(0deg, var(--bg) 0%, rgba(var(--veil), 0.85) 60%, rgba(var(--veil), 0.7) 100%); }

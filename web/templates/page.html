@@ -29,11 +29,12 @@
   <link rel="alternate" type="application/rss+xml" title="{{rssTitle}}" href="{{prefix}}changelog.xml">
   <!-- Sets the theme before the page draws, so it never flashes the wrong one. -->
   <script src="/assets/site.js"></script>
+  <script src="https://static.weenas.com/v3/hide-on-scroll.js" defer></script>
   {{extraHead}}
 </head>
 <body>
 
-<header class="top">
+<header class="top" data-hide-on-scroll>
   <div class="wrap">
     <a class="brand" href="{{prefix}}">
       {{brandWordmark}}
